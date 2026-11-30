@@ -210,8 +210,7 @@ export const espacesEn: Record<string, string> = {
     '— absent': '— absent',
     '— à venir': '— upcoming',
     'Espace apprenant': 'Learner area',
-    'Bonjour,': 'Hello,',
-    'Bonsoir,': 'Good evening,',
+    'Bienvenue dans votre espace,': 'Welcome to your account,',
     'Nous sommes ravis de vous retrouver. Voici où en est votre formation.':
         'It is a pleasure to see you again. Here is where your training stands.',
     'Nous sommes ravis de vous retrouver. Choisissez la formation qui vous convient pour commencer.':

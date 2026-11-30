@@ -15,13 +15,6 @@ type Props = {
     children?: ReactNode;
 };
 
-/** « Bonjour » in the daytime, « Bonsoir » from 6 pm to 5 am. */
-function salutation(maintenant: Date): string {
-    const heure = maintenant.getHours();
-
-    return heure >= 18 || heure < 5 ? 'Bonsoir' : 'Bonjour';
-}
-
 function dateDuJour(maintenant: Date): string {
     const date = new Intl.DateTimeFormat('fr-FR', {
         weekday: 'long',
@@ -34,8 +27,8 @@ function dateDuJour(maintenant: Date): string {
 }
 
 /**
- * Welcomes the signed-in person at the top of their dashboard: the greeting
- * of the hour, the date, and what is waiting for them.
+ * Welcomes the signed-in person at the top of their dashboard with the date
+ * and what is waiting for them.
  */
 export default function AccueilEspace({
     image,
@@ -60,7 +53,7 @@ export default function AccueilEspace({
                     <span>{dateDuJour(maintenant)}</span>
                 </p>
                 <h1>
-                    {`${salutation(maintenant)}, `}
+                    {'Bienvenue dans votre espace, '}
                     <span translate="no">{auth.user.name}</span>
                 </h1>
                 {structure && structure !== auth.user.name && (
