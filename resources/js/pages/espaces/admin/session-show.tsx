@@ -244,7 +244,9 @@ export default function AdminSessionShow({
                             >
                                 <option value="PRESENTIEL">Présentiel</option>
                                 <option value="EN_LIGNE">En ligne</option>
-                                <option value="LES_DEUX">Les deux</option>
+                                <option value="LES_DEUX">
+                                    Présentiel et en ligne
+                                </option>
                             </select>
                         </div>
                         <div>

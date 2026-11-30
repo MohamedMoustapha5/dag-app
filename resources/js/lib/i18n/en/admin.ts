@@ -339,7 +339,7 @@ export const adminEn: Record<string, string> = {
     Mode: 'Mode',
     Présentiel: 'In person',
     'En ligne': 'Online',
-    'Les deux': 'Both',
+    'Présentiel et en ligne': 'In person and online',
     Lieu: 'Venue',
     Formateur: 'Trainer',
     'Date de début': 'Start date',

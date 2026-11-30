@@ -113,7 +113,7 @@ type Roster = {
 const MODE_LABEL: Record<string, string> = {
     PRESENTIEL: 'Présentiel',
     EN_LIGNE: 'En ligne',
-    LES_DEUX: 'Les deux',
+    LES_DEUX: 'Présentiel et en ligne',
 };
 
 const MODE_CHIP: Record<string, string> = {
@@ -1586,7 +1586,9 @@ function SessionModal({
                         >
                             <option value="PRESENTIEL">Présentiel</option>
                             <option value="EN_LIGNE">En ligne</option>
-                            <option value="LES_DEUX">Les deux</option>
+                            <option value="LES_DEUX">
+                                Présentiel et en ligne
+                            </option>
                         </select>
                     </div>
 

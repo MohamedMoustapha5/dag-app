@@ -4,6 +4,7 @@ import PublicLayout from '@/layouts/public-layout';
 import { formations } from '@/routes';
 import inscriptions from '@/routes/espace-apprenant/inscriptions';
 import { libelleFraisInscription } from '@/lib/frais-inscription';
+import { type ModeSession, libelleModeSession } from '@/lib/formation-mode';
 
 type Formation = {
     id: string;
@@ -18,7 +19,7 @@ type Formation = {
 type Session = {
     id: string;
     ville: string | null;
-    mode: string;
+    mode: ModeSession;
     lieu: string | null;
     formateur: string | null;
     dateDebut: string | null;
@@ -162,7 +163,7 @@ export default function FormationDetail({
                                         style={{ padding: 20 }}
                                     >
                                         <span className="chip chip-blue">
-                                            {session.mode}
+                                            {libelleModeSession(session.mode)}
                                         </span>
                                         <div
                                             className="training-session-meta"

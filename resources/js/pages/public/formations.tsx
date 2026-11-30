@@ -16,6 +16,7 @@ import PublicLayout from '@/layouts/public-layout';
 import formationsRoutes from '@/routes/formations';
 import { libelleFraisInscription } from '@/lib/frais-inscription';
 import { iconeCategorie } from '@/lib/icone-categorie';
+import { type ModeSession, libelleModeSession } from '@/lib/formation-mode';
 import { correspond } from '@/lib/recherche';
 
 type Session = {
@@ -24,7 +25,7 @@ type Session = {
     categorie: string;
     sessionId: string;
     ville: string | null;
-    mode: string;
+    mode: ModeSession;
     lieu: string | null;
     formateur: string | null;
     dateDebut: string | null;
@@ -386,7 +387,7 @@ export default function Formations({ sessions, stats }: FormationsProps) {
                                     }}
                                 >
                                     <span className="badge">
-                                        {session.mode}
+                                        {libelleModeSession(session.mode)}
                                     </span>
                                 </div>
                                 <div className="training-session-body">
