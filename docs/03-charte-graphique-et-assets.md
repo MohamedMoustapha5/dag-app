@@ -5,10 +5,9 @@ Référence pour l'habillage visuel réel des pages (phase 3 et suivantes).
 ## 1. Décision typographique
 
 La charte graphique officielle (PDF, octobre 2026) recommande **Poppins** (police
-principale) + **Inter** (police secondaire). Les maquettes HTML fournies chargent en
-réalité **Sora** + **Plus Jakarta Sans**. Après validation avec le porteur de projet :
-**on garde Sora + Plus Jakarta Sans**, conformément aux maquettes déjà approuvées —
-l'écart visuel avec Poppins/Inter est faible (polices géométriques similaires).
+principale) + **Inter** (police secondaire). Après réévaluation avec le porteur de
+projet, l'application utilise **Sora** pour les titres et **Inter** pour le texte
+courant afin de garder une hiérarchie distinctive et une lecture claire.
 
 ## 2. Palette de couleurs
 

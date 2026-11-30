@@ -40,10 +40,9 @@ graphique DAG d'octobre 2026).
       absolus `url("/images/photos/...")` car ce fichier est servi par Vite et
       non livré à côté d'un dossier `assets/`.
 - `resources/css/app.css` importe `dag.css` via `@import './dag.css';`.
-- Polices : `Sora` (titres) et `Plus Jakarta Sans` (texte courant) — choix
-  confirmé par l'utilisateur entre la maquette et la charte graphique
-  officielle (qui utilisait Poppins/Inter). Ajoutées en auto-hébergement via
-  `bunny()` dans `vite.config.ts` (`laravel-vite-plugin/fonts`).
+- Polices : `Sora` (titres) et `Inter` (texte courant), avec Inter
+  auto-hébergée via `bunny()` dans `vite.config.ts`
+  (`laravel-vite-plugin/fonts`).
 - Photos : les 41 photos fournies par l'utilisateur ont été renommées et
   mappées (par inspection visuelle de leur contenu) vers les noms de fichiers
   exacts attendus par les maquettes (`home-hero.jpg`, `auditorium-welcome.jpg`,
