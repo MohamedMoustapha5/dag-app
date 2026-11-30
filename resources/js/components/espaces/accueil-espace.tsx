@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CalendarDays } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Auth } from '@/types';
 
@@ -50,10 +50,13 @@ export default function AccueilEspace({
             <div className="espace-hero-content">
                 <p className="espace-accueil-surtitre">
                     <span>{espace}</span>
-                    <span>{dateDuJour(maintenant)}</span>
+                    <span className="espace-accueil-date">
+                        <CalendarDays size={13} aria-hidden="true" />
+                        {dateDuJour(maintenant)}
+                    </span>
                 </p>
-                <h1>
-                    {'Bienvenue dans votre espace, '}
+                <h1 className="espace-accueil-titre">
+                    <span>Bienvenue dans votre espace,</span>
                     <span translate="no">{auth.user.name}</span>
                 </h1>
                 {structure && structure !== auth.user.name && (
@@ -61,7 +64,7 @@ export default function AccueilEspace({
                         {structure}
                     </p>
                 )}
-                <p>{message}</p>
+                <p className="espace-accueil-message">{message}</p>
                 {actions.length > 0 && (
                     <div className="espace-accueil-actions">
                         {actions.map((action) => (
