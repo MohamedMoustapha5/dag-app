@@ -98,11 +98,6 @@
     --input: oklch(0.922 0 0);
     --ring: oklch(0.87 0 0);
 }
-/* Keep reading copy comfortable to scan without enlarging form controls. */
-.dag p {
-    font-size: clamp(16px, calc(15px + 0.3vw), 18px) !important;
-    line-height: 1.65;
-}
 .dag h1,
 .dag h2,
 .dag h3 {
