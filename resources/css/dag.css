@@ -3046,10 +3046,18 @@
         display: none;
     }
     .dag .auth-shell {
-        padding: 20px;
+        min-height: 100vh;
+        min-height: 100svh;
+        align-items: flex-start;
+        padding: max(16px, env(safe-area-inset-top)) 14px
+            max(16px, env(safe-area-inset-bottom));
     }
     .dag .auth-card {
-        padding: 26px;
+        margin-block: auto;
+        padding: 22px 18px;
+    }
+    .dag .auth-card .auth-field {
+        margin-bottom: 0;
     }
     .dag .auth-logo {
         margin-bottom: 16px;
