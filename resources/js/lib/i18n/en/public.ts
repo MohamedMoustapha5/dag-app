@@ -185,7 +185,6 @@ export const publicEn: Record<string, string> = {
     'Sessions ouvertes': 'Open sessions',
     'Aucune session ouverte pour cette formation actuellement.':
         'No session is currently open for this training.',
-    '🗓️ Du': '🗓️ From',
     au: 'to',
     'place(s) restante(s)': 'place(s) left',
     'Toutes les catégories': 'All categories',
@@ -217,7 +216,6 @@ export const publicEn: Record<string, string> = {
     'Date de session': 'Session date',
     'Aucune session ouverte ne correspond à ces filtres.':
         'No open session matches these filters.',
-    '🎓 Formateur :': '🎓 Trainer:',
     'Voir la session': 'View session',
     'Grille tarifaire des services digitaux': 'Digital services price list',
     'Tarifs indicatifs': 'Indicative prices',
@@ -342,7 +340,7 @@ export const publicEn: Record<string, string> = {
     'Stages et emplois proposés par nos entreprises partenaires, pour nos apprenants formés.':
         'Internships and jobs offered by our partner companies for our trained learners.',
     'Aucune offre ouverte pour le moment.': 'No open offer at the moment.',
-    "📅 Jusqu'au": '📅 Until',
+    "Jusqu'au": 'Until',
     Postuler: 'Apply',
     'Confirmation du paiement': 'Payment confirmation',
     'Paiement sécurisé': 'Secure payment',

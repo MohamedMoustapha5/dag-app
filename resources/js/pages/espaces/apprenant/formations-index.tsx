@@ -1,7 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import {
+    CalendarDays,
     ChevronDown,
     LayoutGrid,
+    MapPin,
     Search,
     GraduationCap,
     X,
@@ -236,7 +238,11 @@ export default function ApprenantFormationsIndex({ sessions }: Props) {
                                 <div className="training-session-meta">
                                     {session.ville && (
                                         <span>
-                                            📍 {session.ville}
+                                            <MapPin
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            {session.ville}
                                             {session.lieu
                                                 ? ` — ${session.lieu}`
                                                 : ''}
@@ -244,12 +250,20 @@ export default function ApprenantFormationsIndex({ sessions }: Props) {
                                     )}
                                     {session.formateur && (
                                         <span>
-                                            🎓 Formateur : {session.formateur}
+                                            <GraduationCap
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            Formateur : {session.formateur}
                                         </span>
                                     )}
                                     {session.dateDebut && (
                                         <span>
-                                            🗓️ Du {session.dateDebut}{' '}
+                                            <CalendarDays
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            Du {session.dateDebut}{' '}
                                             {session.dateFin
                                                 ? `au ${session.dateFin}`
                                                 : ''}

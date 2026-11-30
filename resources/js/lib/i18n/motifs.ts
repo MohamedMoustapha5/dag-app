@@ -18,6 +18,36 @@ export const motifs: [RegExp, Remplacement][] = [
     // Page title: "<page> - <application name>"
     [/^(.+) - (Digital Agency Group)$/, (m, t) => `${t(m[1])} - ${m[2]}`],
 
+    // Welcome of the dashboards: the date and what waits for the client
+    [
+        /^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) (\d{1,2}(?:er)? \S+ \d{4})$/,
+        (m, t) => {
+            const jours: Record<string, string> = {
+                Lundi: 'Monday',
+                Mardi: 'Tuesday',
+                Mercredi: 'Wednesday',
+                Jeudi: 'Thursday',
+                Vendredi: 'Friday',
+                Samedi: 'Saturday',
+                Dimanche: 'Sunday',
+            };
+
+            return `${jours[m[1]]} ${t(m[2])}`;
+        },
+    ],
+    [
+        /^(\d+) devis à valider$/,
+        (m) => `${m[1]} ${pluriel(m[1], 'quote')} to approve`,
+    ],
+    [
+        /^(\d+) contrats? à signer$/,
+        (m) => `${m[1]} ${pluriel(m[1], 'contract')} to sign`,
+    ],
+    [
+        /^(\d+) factures? à régler$/,
+        (m) => `${m[1]} ${pluriel(m[1], 'invoice')} to pay`,
+    ],
+
     // "Novembre 2026" in the session filters
     [
         /^(Janvier|Février|Mars|Avril|Mai|Juin|Juillet|Août|Septembre|Octobre|Novembre|Décembre) (\d{4})$/,

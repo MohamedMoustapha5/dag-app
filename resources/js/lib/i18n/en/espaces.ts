@@ -210,9 +210,12 @@ export const espacesEn: Record<string, string> = {
     '— absent': '— absent',
     '— à venir': '— upcoming',
     'Espace apprenant': 'Learner area',
-    Bonjour: 'Hello',
-    'Voici où en est votre formation DAG.':
-        'Here is where your DAG training stands.',
+    'Bonjour,': 'Hello,',
+    'Bonsoir,': 'Good evening,',
+    'Nous sommes ravis de vous retrouver. Voici où en est votre formation.':
+        'It is a pleasure to see you again. Here is where your training stands.',
+    'Nous sommes ravis de vous retrouver. Choisissez la formation qui vous convient pour commencer.':
+        'It is a pleasure to see you again. Choose the training that suits you to get started.',
     'Formation en cours': 'Training in progress',
     'Candidatures envoyées': 'Applications sent',
     'Séances restantes': 'Sessions left',
@@ -438,8 +441,12 @@ export const espacesEn: Record<string, string> = {
     'Tout le catalogue DAG, accessible sans quitter votre espace client.':
         'The whole DAG catalogue, available without leaving your client area.',
     'Espace client': 'Client area',
-    'Voici un résumé de votre compte DAG.':
-        'Here is a summary of your DAG account.',
+    'Espace entreprise': 'Company area',
+    'Espace organisation': 'Organisation area',
+    'Nous sommes ravis de vous retrouver. Voici ce qui attend votre attention :':
+        'It is a pleasure to see you again. Here is what needs your attention:',
+    "Nous sommes ravis de vous retrouver. Aucun devis, contrat ni facture n'attend votre action.":
+        'It is a pleasure to see you again. No quote, contract or invoice is waiting for you.',
     'Demandes en cours': 'Requests in progress',
     'Factures en attente': 'Invoices pending',
     'FCFA à régler': 'FCFA to pay',

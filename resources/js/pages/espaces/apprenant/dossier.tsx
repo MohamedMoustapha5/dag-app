@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Award } from 'lucide-react';
+import { Award, FileText } from 'lucide-react';
 import { useRef } from 'react';
 import { type EspaceApprenantInfo } from '@/layouts/espace-apprenant-layout';
 import { STATUT_CHIP, STATUT_LABEL } from '@/lib/demande-statut';
@@ -179,7 +179,16 @@ export default function ApprenantDossier({
                                     whiteSpace: 'nowrap',
                                 }}
                             >
-                                📄 {dossier.cvNomFichier ?? 'Aucun CV importé'}
+                                <FileText
+                                    size={14}
+                                    aria-hidden="true"
+                                    style={{
+                                        display: 'inline-block',
+                                        marginRight: 6,
+                                        verticalAlign: '-2px',
+                                    }}
+                                />
+                                {dossier.cvNomFichier ?? 'Aucun CV importé'}
                             </span>
                             <button
                                 type="button"

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { CalendarDays, Clock, MapPin } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
 import { register } from '@/routes';
 
@@ -97,14 +98,30 @@ export default function OffresEmploi({ offres }: OffresEmploiProps) {
                                     style={{ marginTop: 14 }}
                                 >
                                     {offre.ville && (
-                                        <span>📍 {offre.ville}</span>
+                                        <span>
+                                            <MapPin
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            {offre.ville}
+                                        </span>
                                     )}
                                     {offre.duree && (
-                                        <span>⏱️ {offre.duree}</span>
+                                        <span>
+                                            <Clock
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            {offre.duree}
+                                        </span>
                                     )}
                                     {offre.dateLimite && (
                                         <span>
-                                            📅 Jusqu'au {offre.dateLimite}
+                                            <CalendarDays
+                                                size={14}
+                                                aria-hidden="true"
+                                            />{' '}
+                                            Jusqu'au {offre.dateLimite}
                                         </span>
                                     )}
                                 </div>

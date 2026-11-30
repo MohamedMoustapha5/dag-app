@@ -1,5 +1,16 @@
 import { Head, Link } from '@inertiajs/react';
-import { Award, FileText, Folder, Mic, TrendingUp, User } from 'lucide-react';
+import {
+    Award,
+    CalendarDays,
+    FileText,
+    Folder,
+    MapPin,
+    Mic,
+    Monitor,
+    TrendingUp,
+    User,
+} from 'lucide-react';
+import AccueilEspace from '@/components/espaces/accueil-espace';
 import { type EspaceApprenantInfo } from '@/layouts/espace-apprenant-layout';
 import espaceApprenant from '@/routes/espace-apprenant';
 
@@ -30,7 +41,6 @@ type Props = {
 };
 
 export default function ApprenantDashboard({
-    apprenant,
     stats,
     formationDetail,
     attestation,
@@ -39,26 +49,23 @@ export default function ApprenantDashboard({
         <>
             <Head title="Espace apprenant" />
 
-            <div
-                className="espace-hero"
-                style={{
-                    backgroundImage:
-                        "url('/images/photos/auditorium-welcome.jpg')",
-                }}
+            <AccueilEspace
+                image="/images/photos/auditorium-welcome.jpg"
+                espace="Espace apprenant"
+                message={
+                    stats.formationEnCours
+                        ? 'Nous sommes ravis de vous retrouver. Voici où en est votre formation.'
+                        : 'Nous sommes ravis de vous retrouver. Choisissez la formation qui vous convient pour commencer.'
+                }
             >
-                <div className="espace-hero-overlay" />
-                <div className="espace-hero-content">
-                    <h1>Bonjour {apprenant.nom.split(' ')[0]} 👋</h1>
-                    <p>Voici où en est votre formation DAG.</p>
-                    <Link
-                        href={espaceApprenant.formations()}
-                        className="btn-primary"
-                        style={{ marginTop: 16 }}
-                    >
-                        + Parcourir les formations
-                    </Link>
-                </div>
-            </div>
+                <Link
+                    href={espaceApprenant.formations()}
+                    className="btn-primary"
+                    style={{ marginTop: 18 }}
+                >
+                    Parcourir les formations
+                </Link>
+            </AccueilEspace>
 
             <div className="grid-4 espace-stats-grid">
                 <div className="card espace-stat-card" style={{ padding: 22 }}>
@@ -229,14 +236,24 @@ export default function ApprenantDashboard({
                                 style={{ marginTop: 10 }}
                             >
                                 {formationDetail.ville && (
-                                    <span>📍 {formationDetail.ville}</span>
+                                    <span>
+                                        <MapPin size={14} aria-hidden="true" />{' '}
+                                        {formationDetail.ville}
+                                    </span>
                                 )}
                                 {formationDetail.mode && (
-                                    <span>🖥️ {formationDetail.mode}</span>
+                                    <span>
+                                        <Monitor size={14} aria-hidden="true" />{' '}
+                                        {formationDetail.mode}
+                                    </span>
                                 )}
                                 {formationDetail.dateDebut && (
                                     <span>
-                                        🗓️ Du {formationDetail.dateDebut}{' '}
+                                        <CalendarDays
+                                            size={14}
+                                            aria-hidden="true"
+                                        />{' '}
+                                        Du {formationDetail.dateDebut}{' '}
                                         {formationDetail.dateFin
                                             ? `au ${formationDetail.dateFin}`
                                             : ''}

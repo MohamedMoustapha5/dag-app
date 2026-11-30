@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { CalendarDays, GraduationCap, MapPin } from 'lucide-react';
 import PublicLayout from '@/layouts/public-layout';
 import { formations } from '@/routes';
 import inscriptions from '@/routes/espace-apprenant/inscriptions';
@@ -169,7 +170,11 @@ export default function FormationDetail({
                                         >
                                             {session.ville && (
                                                 <span>
-                                                    📍 {session.ville}
+                                                    <MapPin
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                    />{' '}
+                                                    {session.ville}
                                                     {session.lieu
                                                         ? ` — ${session.lieu}`
                                                         : ''}
@@ -177,12 +182,20 @@ export default function FormationDetail({
                                             )}
                                             {session.formateur && (
                                                 <span>
-                                                    🎓 {session.formateur}
+                                                    <GraduationCap
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                    />{' '}
+                                                    {session.formateur}
                                                 </span>
                                             )}
                                             {session.dateDebut && (
                                                 <span>
-                                                    🗓️ Du {session.dateDebut}{' '}
+                                                    <CalendarDays
+                                                        size={14}
+                                                        aria-hidden="true"
+                                                    />{' '}
+                                                    Du {session.dateDebut}{' '}
                                                     {session.dateFin
                                                         ? `au ${session.dateFin}`
                                                         : ''}

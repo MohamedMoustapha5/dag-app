@@ -7,7 +7,14 @@ import {
     Plus,
     Wallet,
 } from 'lucide-react';
+import AccueilEspace from '@/components/espaces/accueil-espace';
 import { type EspaceClientInfo } from '@/layouts/espace-client-layout';
+import {
+    type AFaire,
+    actionsAttendues,
+    messageAccueil,
+    nomEspace,
+} from '@/lib/accueil-client';
 import demandes from '@/routes/espace-client/demandes';
 import espaceClient from '@/routes/espace-client';
 
@@ -27,6 +34,7 @@ type Formule = {
 
 type Props = {
     client: EspaceClientInfo;
+    aFaire: AFaire;
     stats: {
         demandesEnCours: number;
         facturesEnAttenteNombre: number;
@@ -85,27 +93,24 @@ const ACTIVITE_ICON_STYLE: Record<
 
 export default function ClientDashboard({
     client,
+    aFaire,
     stats,
     activiteRecente,
     formule,
 }: Props) {
+    const actions = actionsAttendues(aFaire);
+
     return (
         <>
             <Head title="Espace client" />
 
-            <div
-                className="espace-hero"
-                style={{
-                    backgroundImage:
-                        "url('/images/photos/team-meeting-laptop.jpg')",
-                }}
-            >
-                <div className="espace-hero-overlay" />
-                <div className="espace-hero-content">
-                    <h1>Bonjour {client.nom.split(' ')[0]} 👋</h1>
-                    <p>Voici un résumé de votre compte DAG.</p>
-                </div>
-            </div>
+            <AccueilEspace
+                image="/images/photos/team-meeting-laptop.jpg"
+                espace={nomEspace(client.type)}
+                structure={client.nom}
+                message={messageAccueil(actions)}
+                actions={actions}
+            />
 
             <div
                 className="grid-4 espace-stats-grid"

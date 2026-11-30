@@ -13,7 +13,15 @@ import candidatures from '@/routes/espace-client/candidatures';
 import demandes from '@/routes/espace-client/demandes';
 import offres from '@/routes/espace-client/offres';
 import { STATUT_CHIP, STATUT_LABEL } from '@/lib/demande-statut';
+import AccueilEspace from '@/components/espaces/accueil-espace';
 import RepartitionDonut from '@/components/espaces/repartition-donut';
+import { type EspaceClientInfo } from '@/layouts/espace-client-layout';
+import {
+    type AFaire,
+    actionsAttendues,
+    messageAccueil,
+    nomEspace,
+} from '@/lib/accueil-client';
 
 type Offre = {
     id: string;
@@ -24,6 +32,8 @@ type Offre = {
 };
 
 type Props = {
+    client: EspaceClientInfo;
+    aFaire: AFaire;
     stats: {
         offresActives: number;
         candidaturesRecues: number;
@@ -52,50 +62,36 @@ function formatDateCourte(dateIso: string | null): string {
 }
 
 export default function EntrepriseDashboard({
+    client,
+    aFaire,
     stats,
     repartition,
     offres: offresList,
     candidaturesASigner,
 }: Props) {
     const candidaturesATraiter = repartition.enEtude;
+    const actions = actionsAttendues(aFaire);
 
     return (
         <>
             <Head title="Tableau de bord" />
 
-            <div
-                className="espace-hero"
-                style={{
-                    backgroundImage:
-                        "url('/images/photos/presentation-data-review.jpg')",
-                }}
+            <AccueilEspace
+                image="/images/photos/presentation-data-review.jpg"
+                espace={nomEspace(client.type)}
+                structure={client.nom}
+                message={messageAccueil(actions)}
+                actions={actions}
             >
-                <div className="espace-hero-overlay" />
-                <div
-                    style={{
-                        position: 'relative',
-                        zIndex: 1,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 16,
-                        flexWrap: 'wrap',
-                        width: '100%',
-                    }}
+                <Link
+                    href={offres.create()}
+                    className="btn-primary"
+                    style={{ marginTop: 18 }}
                 >
-                    <div className="espace-hero-content">
-                        <h1>Tableau de bord</h1>
-                        <p>
-                            Envoyez une offre à DAG, consultez les profils,
-                            suivez vos placements.
-                        </p>
-                    </div>
-                    <Link href={offres.create()} className="btn-primary">
-                        <Plus size={16} />
-                        Envoyer une offre
-                    </Link>
-                </div>
-            </div>
+                    <Plus size={16} />
+                    Envoyer une offre
+                </Link>
+            </AccueilEspace>
 
             <div
                 className="grid-4 espace-stats-grid"

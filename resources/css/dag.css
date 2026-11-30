@@ -1336,6 +1336,16 @@
     font-size: 12.5px !important;
     line-height: 1.5;
 }
+.dag .training-session-meta span:has(> svg) {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+.dag .training-session-meta svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--dag-blue);
+}
 .dag .training-session-footer {
     display: flex;
     align-items: center;
@@ -3758,11 +3768,80 @@
 .dag .espace-hero-content h1 {
     color: #fff;
     font-size: 24px;
+    overflow-wrap: anywhere;
 }
 .dag .espace-hero-content p {
     color: rgba(255, 255, 255, 0.8);
     font-size: 13.5px;
     margin-top: 6px;
+}
+
+/* accueil des tableaux de bord : salutation, date, actions attendues */
+.dag .espace-accueil {
+    min-height: 210px;
+}
+.dag .espace-hero-content .espace-accueil-surtitre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.75);
+}
+.dag .espace-accueil-surtitre span:first-child {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+}
+.dag .espace-accueil .espace-hero-content h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.dag .espace-hero-content .espace-accueil-structure {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+.dag .espace-accueil .espace-hero-content > p:not([class]) {
+    max-width: 560px;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.dag .espace-accueil-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+.dag .espace-accueil-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.15s var(--dag-ease);
+}
+.dag .espace-accueil-actions a:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+.dag .espace-accueil-actions a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+@media (max-width: 640px) {
+    .dag .espace-accueil .espace-hero-content h1 {
+        font-size: 23px;
+    }
 }
 
 /* cartes statistiques */

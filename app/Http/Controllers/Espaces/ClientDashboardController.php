@@ -10,6 +10,7 @@ use App\Models\Contrat;
 use App\Models\Demande;
 use App\Models\Facture;
 use App\Models\OffreEmploi;
+use App\Support\Paiements\PaiementService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -29,6 +30,8 @@ class ClientDashboardController extends Controller
         'REFUSEE' => 'Demande refusée',
     ];
 
+    public function __construct(private readonly PaiementService $paiements) {}
+
     public function __invoke(Request $request): Response
     {
         $client = $request->user('web')->client;
@@ -39,6 +42,7 @@ class ClientDashboardController extends Controller
 
         return Inertia::render('espaces/client-dashboard', [
             'client' => $client->espaceHeaderProps(),
+            'aFaire' => $this->aFaire($client),
             'stats' => $this->stats($client),
             'activiteRecente' => $this->activiteRecente($client),
             'formule' => $this->formuleActive($client),
@@ -59,6 +63,7 @@ class ClientDashboardController extends Controller
 
         return Inertia::render('espaces/client/entreprise-dashboard', [
             'client' => $client->espaceHeaderProps(),
+            'aFaire' => $this->aFaire($client),
             'stats' => [
                 'offresActives' => $offresActives,
                 'candidaturesRecues' => $candidaturesCount,
@@ -87,6 +92,31 @@ class ClientDashboardController extends Controller
             'candidaturesASigner' => $client->enregistrementsClientOuEntreprise(Contrat::class)
                 ->where('statut', 'ENVOYE')->count(),
         ]);
+    }
+
+    /**
+     * What waits for the client, announced in the welcome of the dashboard.
+     * A facture only counts once its payment is open (see PaiementService).
+     *
+     * @return array{devisAValider: int, contratsASigner: int, facturesARegler: int}
+     */
+    private function aFaire(Client $client): array
+    {
+        $factures = $client->enregistrementsClientOuEntreprise(Facture::class)
+            ->with(['demande.client', 'demande.service', 'demande.contrat'])
+            ->whereIn('statut', ['EN_ATTENTE', 'PARTIELLEMENT_PAYEE'])
+            ->get();
+
+        [$devis, $payables] = $factures->partition(fn (Facture $facture): bool => $this->paiements->attendValidationDevis($facture));
+
+        return [
+            'devisAValider' => $devis->filter(fn (Facture $facture): bool => $facture->demande->statut === 'DEVIS_ENVOYE'
+                && ! $facture->demande->devisEstRefuse())->count(),
+            'contratsASigner' => $client->enregistrementsClientOuEntreprise(Contrat::class)
+                ->where('statut', 'ENVOYE')->count(),
+            'facturesARegler' => $payables->reject(fn (Facture $facture): bool => $this->paiements->attendSignatureContrat($facture)
+                || $this->paiements->attendValidationContrat($facture))->count(),
+        ];
     }
 
     /**

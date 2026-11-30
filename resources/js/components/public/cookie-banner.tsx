@@ -1,3 +1,4 @@
+import { Cookie } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'dag-cookie-consent';
@@ -31,7 +32,7 @@ export default function CookieBanner() {
             aria-live="polite"
         >
             <span className="cookie-icon" aria-hidden="true">
-                🍪
+                <Cookie size={18} color="var(--dag-blue)" />
             </span>
             <div style={{ flex: 1, minWidth: 180 }}>
                 <p
