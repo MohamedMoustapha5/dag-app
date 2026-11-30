@@ -3829,7 +3829,7 @@
     font-size: 11px;
     color: rgba(255, 255, 255, 0.75);
 }
-.dag .espace-accueil-surtitre span:first-child {
+.dag .espace-accueil-surtitre .espace-accueil-espace {
     padding: 6px 10px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 999px;
@@ -3839,12 +3839,10 @@
     text-transform: uppercase;
     color: #fff;
 }
-.dag .espace-accueil-date {
+.dag .espace-accueil-surtitre .espace-accueil-date {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-}
-.dag .espace-accueil-surtitre span:last-child {
     padding: 6px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);

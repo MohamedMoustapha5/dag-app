@@ -20,7 +20,6 @@ import {
     type AFaire,
     actionsAttendues,
     messageAccueil,
-    nomEspace,
 } from '@/lib/accueil-client';
 
 type Offre = {
@@ -78,7 +77,6 @@ export default function EntrepriseDashboard({
 
             <AccueilEspace
                 image="/images/photos/presentation-data-review.jpg"
-                espace={nomEspace(client.type)}
                 structure={client.nom}
                 message={messageAccueil(actions)}
                 actions={actions}

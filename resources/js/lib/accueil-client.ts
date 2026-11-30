@@ -8,15 +8,6 @@ export type AFaire = {
     facturesARegler: number;
 };
 
-const ESPACES: Record<string, string> = {
-    ENTREPRISE: 'Espace entreprise',
-    ORGANISATION: 'Espace organisation',
-};
-
-export function nomEspace(typeClient: string): string {
-    return ESPACES[typeClient] ?? 'Espace client';
-}
-
 /** What the client has to do, each with the page where it is done. */
 export function actionsAttendues(aFaire: AFaire): ActionAttendue[] {
     const pluriel = (nombre: number) => (nombre > 1 ? 's' : '');
@@ -42,6 +33,6 @@ export function actionsAttendues(aFaire: AFaire): ActionAttendue[] {
 
 export function messageAccueil(actions: ActionAttendue[]): string {
     return actions.length > 0
-        ? 'Nous sommes ravis de vous retrouver. Voici ce qui attend votre attention :'
+        ? 'Nous sommes ravis de vous retrouver.'
         : "Nous sommes ravis de vous retrouver. Aucun devis, contrat ni facture n'attend votre action.";
 }

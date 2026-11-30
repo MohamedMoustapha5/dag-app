@@ -7,10 +7,10 @@ export type ActionAttendue = { libelle: string; href: string };
 
 type Props = {
     image: string;
-    espace: string;
+    espace?: string;
     /** The company or organisation, when it is not the person's own name. */
     structure?: string;
-    message: string;
+    message?: string;
     actions?: ActionAttendue[];
     children?: ReactNode;
 };
@@ -27,8 +27,8 @@ function dateDuJour(maintenant: Date): string {
 }
 
 /**
- * Welcomes the signed-in person at the top of their dashboard with the date
- * and what is waiting for them.
+ * Welcomes the signed-in person at the top of their dashboard with the date,
+ * optional context and relevant actions.
  */
 export default function AccueilEspace({
     image,
@@ -49,7 +49,9 @@ export default function AccueilEspace({
             <div className="espace-hero-overlay" />
             <div className="espace-hero-content">
                 <p className="espace-accueil-surtitre">
-                    <span>{espace}</span>
+                    {espace && (
+                        <span className="espace-accueil-espace">{espace}</span>
+                    )}
                     <span className="espace-accueil-date">
                         <CalendarDays size={13} aria-hidden="true" />
                         {dateDuJour(maintenant)}
@@ -64,7 +66,7 @@ export default function AccueilEspace({
                         {structure}
                     </p>
                 )}
-                <p className="espace-accueil-message">{message}</p>
+                {message && <p className="espace-accueil-message">{message}</p>}
                 {actions.length > 0 && (
                     <div className="espace-accueil-actions">
                         {actions.map((action) => (

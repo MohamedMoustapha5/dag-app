@@ -13,7 +13,6 @@ import {
     type AFaire,
     actionsAttendues,
     messageAccueil,
-    nomEspace,
 } from '@/lib/accueil-client';
 import demandes from '@/routes/espace-client/demandes';
 import espaceClient from '@/routes/espace-client';
@@ -106,7 +105,6 @@ export default function ClientDashboard({
 
             <AccueilEspace
                 image="/images/photos/team-meeting-laptop.jpg"
-                espace={nomEspace(client.type)}
                 structure={client.nom}
                 message={messageAccueil(actions)}
                 actions={actions}
