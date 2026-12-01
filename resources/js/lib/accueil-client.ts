@@ -30,9 +30,3 @@ export function actionsAttendues(aFaire: AFaire): ActionAttendue[] {
         },
     ].filter(({ nombre }) => nombre > 0);
 }
-
-export function messageAccueil(actions: ActionAttendue[]): string {
-    return actions.length > 0
-        ? 'Nous sommes ravis de vous retrouver.'
-        : "Nous sommes ravis de vous retrouver. Aucun devis, contrat ni facture n'attend votre action.";
-}

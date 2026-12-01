@@ -442,10 +442,6 @@ export const espacesEn: Record<string, string> = {
     'Espace client': 'Client area',
     'Espace entreprise': 'Company area',
     'Espace organisation': 'Organisation area',
-    'Nous sommes ravis de vous retrouver.':
-        'It is a pleasure to see you again.',
-    "Nous sommes ravis de vous retrouver. Aucun devis, contrat ni facture n'attend votre action.":
-        'It is a pleasure to see you again. No quote, contract or invoice is waiting for you.',
     'Demandes en cours': 'Requests in progress',
     'Factures en attente': 'Invoices pending',
     'FCFA à régler': 'FCFA to pay',

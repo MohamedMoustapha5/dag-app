@@ -9,11 +9,7 @@ import {
 } from 'lucide-react';
 import AccueilEspace from '@/components/espaces/accueil-espace';
 import { type EspaceClientInfo } from '@/layouts/espace-client-layout';
-import {
-    type AFaire,
-    actionsAttendues,
-    messageAccueil,
-} from '@/lib/accueil-client';
+import { type AFaire, actionsAttendues } from '@/lib/accueil-client';
 import demandes from '@/routes/espace-client/demandes';
 import espaceClient from '@/routes/espace-client';
 
@@ -106,7 +102,6 @@ export default function ClientDashboard({
             <AccueilEspace
                 image="/images/photos/team-meeting-laptop.jpg"
                 structure={client.nom}
-                message={messageAccueil(actions)}
                 actions={actions}
             />
 
