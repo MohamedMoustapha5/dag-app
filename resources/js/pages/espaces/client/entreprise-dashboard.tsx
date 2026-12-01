@@ -16,11 +16,7 @@ import { STATUT_CHIP, STATUT_LABEL } from '@/lib/demande-statut';
 import AccueilEspace from '@/components/espaces/accueil-espace';
 import RepartitionDonut from '@/components/espaces/repartition-donut';
 import { type EspaceClientInfo } from '@/layouts/espace-client-layout';
-import {
-    type AFaire,
-    actionsAttendues,
-    messageAccueil,
-} from '@/lib/accueil-client';
+import { type AFaire, actionsAttendues } from '@/lib/accueil-client';
 
 type Offre = {
     id: string;
@@ -78,7 +74,6 @@ export default function EntrepriseDashboard({
             <AccueilEspace
                 image="/images/photos/presentation-data-review.jpg"
                 structure={client.nom}
-                message={messageAccueil(actions)}
                 actions={actions}
             >
                 <Link
