@@ -7,6 +7,7 @@ enum MembreEquipeRole: string
     case Promotrice = 'PROMOTRICE';
     case Juriste = 'JURISTE';
     case CommunicationMarketing = 'COMMUNICATION_MARKETING';
+    case AssistantMarketing = 'ASSISTANT_MARKETING';
     case ControleGestion = 'CONTROLE_GESTION';
     case CreationContenu = 'CREATION_CONTENU';
     case Developpeur = 'DEVELOPPEUR';
@@ -22,6 +23,7 @@ enum MembreEquipeRole: string
             // Case name kept as CommunicationMarketing (same cahier des
             // charges key) — only the public-facing title changed.
             self::CommunicationMarketing => 'Responsable Marketing',
+            self::AssistantMarketing => 'Assistant Marketing',
             // Case name kept as ControleGestion (same cahier des charges
             // key) — only the public-facing title changed.
             self::ControleGestion => 'Secrétaire',

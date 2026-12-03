@@ -20,7 +20,7 @@ test('the index page exposes the access matrix, confirming the juriste role gran
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page
         ->component('espaces/admin/equipe')
-        ->has('matriceRoles', 7)
+        ->has('matriceRoles', 8)
         ->where('matriceRoles.1.role', 'JURISTE')
         ->where('matriceRoles.1.droits.CONTRATS_CLAUSES', 'TOTAL')
         ->has('domaines', count(Donnee::cases())));
@@ -39,6 +39,24 @@ test('a promotrice can create a new membre equipe account', function () {
 
     $this->assertDatabaseHas('membres_equipe', ['email' => 'pascal.e@dag.cm', 'role' => 'JURISTE', 'statut' => 'ACTIF']);
     $this->assertDatabaseMissing('users', ['email' => 'pascal.e@dag.cm']);
+});
+
+test('a promotrice can create an assistant marketing account', function () {
+    $promotrice = MembreEquipe::factory()->promotrice()->create();
+
+    $this->actingAs($promotrice, 'admin')->post(route('espace-admin.equipe.store'), [
+        'name' => 'Awa Assistant',
+        'email' => 'assistant-marketing@dag.cm',
+        'password' => 'mot-de-passe-sur',
+        'password_confirmation' => 'mot-de-passe-sur',
+        'role' => MembreEquipeRole::AssistantMarketing->value,
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('membres_equipe', [
+        'email' => 'assistant-marketing@dag.cm',
+        'role' => 'ASSISTANT_MARKETING',
+        'statut' => 'ACTIF',
+    ]);
 });
 
 test('creating a membre equipe account rejects an already used email', function () {

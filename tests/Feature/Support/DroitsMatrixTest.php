@@ -22,6 +22,8 @@ test('the access matrix matches section 3.2 of the cahier des charges', function
     'juriste — factures & paiements' => [MembreEquipeRole::Juriste, Donnee::FacturesPaiements, NiveauDroit::Aucun],
     'communication — catalogue' => [MembreEquipeRole::CommunicationMarketing, Donnee::Catalogue, NiveauDroit::Gestion],
     'communication — factures & paiements' => [MembreEquipeRole::CommunicationMarketing, Donnee::FacturesPaiements, NiveauDroit::Aucun],
+    'assistant marketing — catalogue' => [MembreEquipeRole::AssistantMarketing, Donnee::Catalogue, NiveauDroit::Gestion],
+    'assistant marketing — factures & paiements' => [MembreEquipeRole::AssistantMarketing, Donnee::FacturesPaiements, NiveauDroit::Aucun],
     'controle de gestion — factures & paiements' => [MembreEquipeRole::ControleGestion, Donnee::FacturesPaiements, NiveauDroit::Total],
     'controle de gestion — abonnements' => [MembreEquipeRole::ControleGestion, Donnee::Abonnements, NiveauDroit::Gestion],
     'controle de gestion — dossiers apprenants' => [MembreEquipeRole::ControleGestion, Donnee::DossiersApprenants, NiveauDroit::Aucun],
@@ -58,10 +60,10 @@ test('a deactivated membre equipe has no rights regardless of role', function ()
 
 test('resume groups roles by access level, highest first, and skips roles with no access', function () {
     expect(DroitsMatrix::resume(Donnee::Catalogue))
-        ->toBe('Visible par : CEO (total), Responsable Marketing & Création de contenu (gestion), Juriste, Secrétaire, Développeur & Cybersécurité (lecture).');
+        ->toBe('Visible par : CEO (total), Responsable Marketing, Assistant Marketing & Création de contenu (gestion), Juriste, Secrétaire, Développeur & Cybersécurité (lecture).');
 
     expect(DroitsMatrix::resume(Donnee::DossiersApprenants))
-        ->toBe('Visible par : CEO (total), Responsable Marketing (gestion), Juriste, Développeur & Cybersécurité (lecture).');
+        ->toBe('Visible par : CEO (total), Responsable Marketing & Assistant Marketing (gestion), Juriste, Développeur & Cybersécurité (lecture).');
 });
 
 test('an override replaces the default level, and resetting restores it', function () {

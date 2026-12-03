@@ -84,6 +84,7 @@ export const publicEn: Record<string, string> = {
     'Sécurise chaque contrat, à la lettre.':
         'Secures every contract, to the letter.',
     'Responsable Marketing': 'Marketing Manager',
+    'Assistant Marketing': 'Marketing Assistant',
     'Orchestre vos campagnes et votre présence en ligne.':
         'Orchestrates your campaigns and online presence.',
     'Garde un œil sur chaque facture et chaque échéance.':
