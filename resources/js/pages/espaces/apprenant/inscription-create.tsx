@@ -11,7 +11,6 @@ import {
     Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import PiecesDossier from '@/components/espaces/pieces-dossier';
 import { libelleFraisInscription } from '@/lib/frais-inscription';
 import espaceApprenant from '@/routes/espace-apprenant';
 import inscriptions from '@/routes/espace-apprenant/inscriptions';
@@ -20,6 +19,9 @@ type Session = {
     id: string;
     formation: string;
     categorie: string;
+    nomComplet: string;
+    telephone: string | null;
+    dateNaissance: string | null;
     ville: string | null;
     lieu: string | null;
     mode: string | null;
@@ -29,7 +31,6 @@ type Session = {
     placesRestantes: number;
     prix: string | null;
     ouverte: boolean;
-    piecesRequises: string[];
 };
 
 type Props = {
@@ -44,16 +45,16 @@ const MODE_LABEL: Record<string, string> = {
 
 const ETAPES = [
     {
-        titre: "J'envoie mon dossier",
-        texte: 'Les pièces demandées : ma place est réservée pendant l’examen.',
-    },
-    {
-        titre: 'DAG valide mon dossier',
-        texte: "L'équipe vérifie mes pièces et me prévient.",
+        titre: 'Je renseigne mes informations',
+        texte: 'Nom complet, téléphone et date de naissance.',
     },
     {
         titre: "Je règle les frais d'inscription",
-        texte: 'En ligne depuis mes factures : ma place est confirmée.',
+        texte: 'Le paiement est disponible immédiatement après mon inscription.',
+    },
+    {
+        titre: 'Ma place est confirmée',
+        texte: 'Dès que mon paiement est confirmé.',
     },
 ];
 
@@ -86,27 +87,24 @@ function dureeEnJours(debut: string | null, fin: string | null): number | null {
 }
 
 export default function InscriptionCreate({ session }: Props) {
-    const form = useForm<{ pieces: (File | null)[] }>({
-        pieces: session.piecesRequises.map(() => null),
+    const form = useForm<{
+        nom: string;
+        telephone: string;
+        date_naissance: string;
+    }>({
+        nom: session.nomComplet,
+        telephone: session.telephone ?? '',
+        date_naissance: session.dateNaissance ?? '',
     });
     const disponible =
         session.ouverte && session.placesRestantes > 0 && session.prix !== null;
-    const piecesPretes = form.data.pieces.filter(Boolean).length;
-    const dossierComplet = piecesPretes === session.piecesRequises.length;
-
-    const choisirPiece = (index: number, fichier: File | null) => {
-        form.setData(
-            'pieces',
-            form.data.pieces.map((actuel, position) =>
-                position === index ? fichier : actuel,
-            ),
-        );
-        form.clearErrors(`pieces.${index}` as 'pieces');
-    };
+    const informationsCompletes =
+        form.data.nom.trim() !== '' &&
+        form.data.telephone.trim() !== '' &&
+        form.data.date_naissance !== '';
 
     const envoyer = () => {
         form.post(inscriptions.store(session.id).url, {
-            forceFormData: true,
             preserveScroll: true,
         });
     };
@@ -194,8 +192,8 @@ export default function InscriptionCreate({ session }: Props) {
                     </span>
                     <h1>{session.formation}</h1>
                     <p>
-                        Vérifiez les informations de la session, joignez votre
-                        dossier puis envoyez votre inscription.
+                        Confirmez vos coordonnées, indiquez votre date de
+                        naissance et accédez directement au paiement.
                     </p>
                 </div>
             </div>
@@ -226,18 +224,98 @@ export default function InscriptionCreate({ session }: Props) {
                     </section>
 
                     <section className="card inscription-dossier">
-                        <h2>Mon dossier d'inscription</h2>
+                        <h2>Vos informations</h2>
                         <p>
-                            Joignez une copie lisible de chaque pièce (scan ou
-                            photo). L'équipe DAG vérifie votre dossier avant de
-                            vous ouvrir le paiement des frais d'inscription.
+                            Ces coordonnées seront utilisées pour votre
+                            inscription et votre suivi.
                         </p>
-                        <PiecesDossier
-                            pieces={session.piecesRequises}
-                            fichiers={form.data.pieces}
-                            onChange={choisirPiece}
-                            erreurs={form.errors as Record<string, string>}
+                        <div className="form-row-2">
+                            <div>
+                                <label htmlFor="nom">Nom complet</label>
+                                <input
+                                    id="nom"
+                                    type="text"
+                                    autoComplete="name"
+                                    maxLength={191}
+                                    required
+                                    value={form.data.nom}
+                                    aria-invalid={Boolean(form.errors.nom)}
+                                    onChange={(event) =>
+                                        form.setData('nom', event.target.value)
+                                    }
+                                />
+                                {form.errors.nom && (
+                                    <p
+                                        role="alert"
+                                        className="pieces-dossier-erreur"
+                                    >
+                                        {form.errors.nom}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label htmlFor="telephone">Téléphone</label>
+                                <input
+                                    id="telephone"
+                                    type="tel"
+                                    autoComplete="tel"
+                                    inputMode="tel"
+                                    maxLength={30}
+                                    required
+                                    placeholder="+237 6 90 00 00 00"
+                                    value={form.data.telephone}
+                                    aria-invalid={Boolean(
+                                        form.errors.telephone,
+                                    )}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'telephone',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                                {form.errors.telephone && (
+                                    <p
+                                        role="alert"
+                                        className="pieces-dossier-erreur"
+                                    >
+                                        {form.errors.telephone}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="card inscription-dossier">
+                        <h2>Date de naissance</h2>
+                        <p>
+                            Indiquez votre date de naissance. Aucun document
+                            n'est à téléverser.
+                        </p>
+                        <label htmlFor="date_naissance">
+                            Votre date de naissance
+                        </label>
+                        <input
+                            id="date_naissance"
+                            type="date"
+                            autoComplete="bday"
+                            required
+                            value={form.data.date_naissance}
+                            aria-invalid={Boolean(
+                                form.errors.date_naissance,
+                            )}
+                            onChange={(event) =>
+                                form.setData(
+                                    'date_naissance',
+                                    event.target.value,
+                                )
+                            }
                         />
+                        {form.errors.date_naissance && (
+                            <p role="alert" className="pieces-dossier-erreur">
+                                {form.errors.date_naissance}
+                            </p>
+                        )}
                     </section>
                 </div>
 
@@ -261,11 +339,11 @@ export default function InscriptionCreate({ session }: Props) {
                         </p>
                     )}
 
-                    {disponible && !dossierComplet && (
+                    {disponible && !informationsCompletes && (
                         <p className="muted" style={{ fontSize: 12.5 }}>
-                            Pièces jointes : {piecesPretes}/
-                            {session.piecesRequises.length}. Joignez toutes les
-                            pièces pour envoyer votre dossier.
+                            Renseignez votre nom complet, votre numéro de
+                            téléphone et votre date de naissance pour
+                            continuer.
                         </p>
                     )}
 
@@ -273,24 +351,26 @@ export default function InscriptionCreate({ session }: Props) {
                         type="button"
                         className="btn-primary btn-block"
                         disabled={
-                            !disponible || !dossierComplet || form.processing
+                            !disponible ||
+                            !informationsCompletes ||
+                            form.processing
                         }
                         onClick={envoyer}
                     >
                         {form.processing ? (
                             <>
                                 <Loader2 size={16} className="animate-spin" />
-                                Envoi du dossier…
+                                Préparation de la facture…
                             </>
                         ) : (
-                            'Envoyer mon dossier'
+                            'Enregistrer et accéder au paiement'
                         )}
                     </button>
                     <p className="inscription-securite">
                         <ShieldCheck size={14} />
-                        Aucun paiement maintenant : vous réglez les frais une
-                        fois votre dossier validé par DAG. Vos documents restent
-                        confidentiels.
+                        Le paiement est ouvert immédiatement, sans validation
+                        préalable. Votre place sera confirmée dès réception du
+                        règlement. Aucun document n'est à fournir.
                     </p>
 
                     <ol className="inscription-etapes">

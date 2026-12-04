@@ -8,6 +8,7 @@ use App\Enums\Donnee;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Facture;
+use App\Models\Formation;
 use App\Models\FormationSession;
 use App\Models\Inscription;
 use App\Models\PieceInscription;
@@ -17,6 +18,7 @@ use App\Support\Notifications\Notifier;
 use App\Support\Parcours\ParcoursInscription;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -34,7 +36,7 @@ class AdminInscriptionController extends Controller
         $seancesCount = $formationSession->seances->count();
         $peutVoirFactures = $membre->peut(Donnee::FacturesPaiements, Action::Voir);
         $peutValider = $membre->peut(Donnee::Formations, Action::Valider);
-        $piecesRequises = $formationSession->formation->piecesRequises();
+        $piecesRequisesFormation = $formationSession->formation->piecesRequises();
 
         return response()->json([
             'session' => [
@@ -43,13 +45,16 @@ class AdminInscriptionController extends Controller
                 'prix' => $formationSession->prix,
             ],
             'peutValider' => $peutValider,
-            'piecesRequises' => $piecesRequises,
             'inscriptions' => $formationSession->inscriptions->map(fn (Inscription $inscription) => [
                 'id' => $inscription->id,
                 'nom' => $inscription->apprenant->user->name,
                 'email' => $inscription->apprenant->user->email,
+                'dateNaissance' => $peutValider
+                    ? $this->formatDate($inscription->apprenant->date_naissance)
+                    : null,
                 'statut' => $inscription->statut,
                 'motif' => $inscription->motif_decision,
+                'piecesRequises' => $this->piecesRequisesPour($inscription, $piecesRequisesFormation),
                 // Identity documents are personal data: only the members who
                 // decide on the enrolment can open them.
                 'pieces' => $inscription->pieces->map(fn (PieceInscription $piece) => [
@@ -58,7 +63,10 @@ class AdminInscriptionController extends Controller
                     'nomOriginal' => $piece->nom_original,
                     'url' => $peutValider ? route('espace-admin.pieces-inscription.show', $piece) : null,
                 ])->values(),
-                'dossierComplet' => $this->piecesManquantes($inscription, $piecesRequises) === [],
+                'dossierComplet' => $this->piecesManquantes(
+                    $inscription,
+                    $this->piecesRequisesPour($inscription, $piecesRequisesFormation),
+                ) === [],
                 'prochaineEtape' => $this->prochaineEtape($inscription),
                 'presence' => $inscription->presences()->where('present', true)->count(),
                 'seancesTotal' => $seancesCount,
@@ -113,10 +121,10 @@ class AdminInscriptionController extends Controller
     }
 
     /**
-     * DAG validates the dossier of an enrolment: the registration fee is then
-     * billed and the apprenant can pay it, which confirms the seat
-     * (PaiementService). A free session is confirmed right away. An older
-     * enrolment already paid before this step existed is confirmed as before.
+     * Existing dossiers still under review can be approved here, which opens
+     * their fee. New enrolments already have a facture; payment confirms the
+     * seat through PaiementService. An older enrolment already paid before
+     * this procedure existed is confirmed as before.
      */
     public function valider(Request $request, Inscription $inscription): JsonResponse
     {
@@ -275,11 +283,43 @@ class AdminInscriptionController extends Controller
     }
 
     /**
+     * Keeps the configured checklist for dossiers from the former review
+     * flow, while new direct-payment enrolments require no uploaded documents.
+     *
+     * @param  list<string>  $piecesFormation
+     * @return list<string>
+     */
+    private function piecesRequisesPour(Inscription $inscription, array $piecesFormation): array
+    {
+        if (in_array($inscription->statut, ['DOSSIER_EN_ETUDE', 'DOSSIER_A_COMPLETER'], true)
+            || $inscription->dossier_valide_at !== null) {
+            return $piecesFormation;
+        }
+
+        $deposees = $inscription->pieces->pluck('libelle')->all();
+
+        if ($deposees === [Formation::PIECE_ACTE_NAISSANCE]) {
+            return [Formation::PIECE_ACTE_NAISSANCE];
+        }
+
+        if ($deposees === [] && $inscription->apprenant->date_naissance !== null) {
+            return [];
+        }
+
+        return $piecesFormation;
+    }
+
+    /**
      * Whether the registration fee is fully paid. An enrolment made before
      * fees existed has no facture and stays validatable as before.
      */
     private function paiementRegle(Inscription $inscription): bool
     {
         return $inscription->facture === null || $inscription->facture->statut === 'PAYEE';
+    }
+
+    private function formatDate(?string $value): ?string
+    {
+        return $value === null ? null : Carbon::parse($value)->toDateString();
     }
 }

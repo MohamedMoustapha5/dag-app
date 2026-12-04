@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { libelleFraisInscription } from '@/lib/frais-inscription';
+import { type ModeSession, libelleModeSession } from '@/lib/formation-mode';
 import { iconeCategorie } from '@/lib/icone-categorie';
 import { correspond } from '@/lib/recherche';
 
@@ -19,7 +20,7 @@ type Session = {
     categorie: string;
     sessionId: string;
     ville: string | null;
-    mode: string;
+    mode: ModeSession;
     lieu: string | null;
     formateur: string | null;
     dateDebut: string | null;
@@ -228,7 +229,9 @@ export default function ApprenantFormationsIndex({ sessions }: Props) {
                                     backgroundPosition: 'center',
                                 }}
                             >
-                                <span className="badge">{session.mode}</span>
+                                <span className="badge">
+                                    {libelleModeSession(session.mode)}
+                                </span>
                             </div>
                             <div className="training-session-body">
                                 <span className="training-session-level">

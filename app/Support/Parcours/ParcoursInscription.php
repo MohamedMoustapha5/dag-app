@@ -7,8 +7,8 @@ use Illuminate\Support\Carbon;
 
 /**
  * Where an enrolment stands in its procedure, for the apprenant and for the
- * DAG team: dossier (apprenant) → examen du dossier (DAG) → frais
- * d'inscription (apprenant) → formation.
+ * DAG team. Earlier enrolments retain dossier review; new ones move directly
+ * from the submitted dossier to payment.
  */
 class ParcoursInscription
 {
@@ -36,9 +36,11 @@ class ParcoursInscription
         $inscription->loadMissing(['facture', 'formationSession']);
 
         $statut = $inscription->statut;
+        $examenRequis = in_array($statut, ['DOSSIER_EN_ETUDE', 'DOSSIER_A_COMPLETER'], true)
+            || $inscription->dossier_valide_at !== null;
         $faites = [
             'dossier' => $statut !== 'DOSSIER_A_COMPLETER',
-            'examen' => in_array($statut, ['EN_ATTENTE_PAIEMENT', 'VALIDEE', 'FORMEE'], true),
+            'examen' => ! $examenRequis || in_array($statut, ['EN_ATTENTE_PAIEMENT', 'VALIDEE', 'FORMEE'], true),
             // A fee already paid counts even while DAG still has to confirm the
             // seat (enrolments paid before dossiers existed), and so does an
             // older enrolment that was never billed: there is nothing to pay.
@@ -60,8 +62,14 @@ class ParcoursInscription
             ? ($audience === 'client' ? "Cette inscription n'a pas été retenue." : 'Inscription refusée ou abandonnée.')
             : null;
 
+        $etapesModele = self::ETAPES;
+
+        if (! $examenRequis) {
+            unset($etapesModele['examen']);
+        }
+
         $etapes = [];
-        foreach (self::ETAPES as $cle => [$libelle, $acteur]) {
+        foreach ($etapesModele as $cle => [$libelle, $acteur]) {
             $etapes[] = [
                 'cle' => $cle,
                 'libelle' => $libelle,
@@ -113,8 +121,12 @@ class ParcoursInscription
                 Acteur::CLIENT,
                 $apprenant ? "Régler les frais d'inscription" : 'Paiement des frais',
                 $apprenant
-                    ? 'Votre dossier est validé. Réglez les frais d\'inscription'.($montant !== null ? " ({$montant})" : '').' pour confirmer votre place.'
-                    : "Dossier validé : en attente du paiement des frais d'inscription".($montant !== null ? " ({$montant})" : '').'.',
+                    ? ($inscription->dossier_valide_at !== null
+                        ? 'Votre dossier est validé. Réglez les frais d\'inscription'
+                        : 'Votre inscription est enregistrée. Réglez les frais d\'inscription').($montant !== null ? " ({$montant})" : '').' pour confirmer votre place.'
+                    : ($inscription->dossier_valide_at !== null
+                        ? "Dossier validé : en attente du paiement des frais d'inscription"
+                        : "Inscription enregistrée : en attente du paiement des frais d'inscription").($montant !== null ? " ({$montant})" : '').'.',
                 $apprenant ? 'payer' : null,
             ],
             'formation' => $inscription->statut === 'EN_ATTENTE_PAIEMENT' ? [

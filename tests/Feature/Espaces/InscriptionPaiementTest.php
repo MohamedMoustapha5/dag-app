@@ -7,6 +7,7 @@ use App\Models\Formation;
 use App\Models\FormationSession;
 use App\Models\Inscription;
 use App\Models\MembreEquipe;
+use App\Models\Paiement;
 use App\Models\PieceInscription;
 use App\Notifications\AlerteEquipeNotification;
 use App\Notifications\DossierInscriptionNotification;
@@ -20,92 +21,132 @@ beforeEach(function () {
 });
 
 /**
- * One fake file per piece required by the formation of the session.
- *
- * @return array<int, UploadedFile>
- */
-function piecesPour(FormationSession $session): array
-{
-    return collect($session->formation->piecesRequises())
-        ->map(fn (string $libelle, int $index) => UploadedFile::fake()->create("piece-{$index}.pdf", 200, 'application/pdf'))
-        ->all();
-}
-
-/**
- * Enrols the apprenant through the espace with a complete dossier and
- * returns the enrolment.
+ * Enrols the apprenant through the espace and returns the enrolment.
  */
 function inscrire(Apprenant $apprenant, FormationSession $session): Inscription
 {
-    test()->actingAs($apprenant->user)
-        ->post(route('espace-apprenant.inscriptions.store', $session), ['pieces' => piecesPour($session)])
-        ->assertRedirect(route('espace-apprenant.inscriptions'));
+    $response = test()->actingAs($apprenant->user)
+        ->post(route('espace-apprenant.inscriptions.store', $session), [
+            'nom' => 'Moustapha Apprenant',
+            'telephone' => '699000000',
+            'date_naissance' => '1999-01-01',
+        ]);
 
-    return Inscription::where('apprenant_id', $apprenant->id)->sole();
+    $inscription = Inscription::where('apprenant_id', $apprenant->id)->sole();
+    $response->assertRedirect(route('espace-apprenant.factures', ['payer' => $inscription->facture->id]));
+
+    return $inscription;
 }
 
-/**
- * Enrols the apprenant and has DAG validate the dossier, which bills the fee.
- */
-function inscrireEtValider(Apprenant $apprenant, FormationSession $session): Inscription
-{
-    $inscription = inscrire($apprenant, $session);
-
-    test()->actingAs(MembreEquipe::factory()->promotrice()->create(), 'admin')
-        ->patchJson(route('espace-admin.inscriptions.valider', $inscription))
-        ->assertOk();
-
-    return $inscription->fresh();
-}
-
-test('enrolling submits the dossier for review without billing anything yet', function () {
+test('enrolling opens the fee immediately and records the birth date without a document', function () {
     Notification::fake();
     $promotrice = MembreEquipe::factory()->promotrice()->create();
     $apprenant = Apprenant::factory()->create();
-    $session = FormationSession::factory()->create(['prix' => 120000]);
+    $formation = Formation::factory()->create([
+        'pieces_requises' => ['Copie de la CNI', 'Diplôme le plus élevé'],
+    ]);
+    $session = FormationSession::factory()->for($formation)->create(['prix' => 120000]);
 
     $inscription = inscrire($apprenant, $session);
 
-    expect($inscription->statut)->toBe('DOSSIER_EN_ETUDE');
+    expect($inscription->statut)->toBe('EN_ATTENTE_PAIEMENT');
     expect((float) $inscription->montant_negocie)->toBe(120000.0);
-    expect(Facture::count())->toBe(0);
+    expect($apprenant->user->fresh()->name)->toBe('Moustapha Apprenant');
+    expect($apprenant->fresh()->telephone)->toBe('699000000');
+    expect($apprenant->fresh()->date_naissance->toDateString())->toBe('1999-01-01');
 
-    $pieces = PieceInscription::where('inscription_id', $inscription->id)->get();
-    expect($pieces->pluck('libelle')->all())->toBe(Formation::PIECES_PAR_DEFAUT);
-    $pieces->each(fn (PieceInscription $piece) => Storage::disk('local')->assertExists($piece->chemin));
+    $facture = Facture::sole();
+    expect($facture->type)->toBe('FORMATION');
+    expect($facture->apprenant_id)->toBe($apprenant->id);
+    expect($facture->inscription_id)->toBe($inscription->id);
+    expect((float) $facture->montant)->toBe(120000.0);
+    expect($facture->statut)->toBe('EN_ATTENTE');
 
+    $this->actingAs($promotrice, 'admin')
+        ->getJson(route('espace-admin.sessions.inscrits', $session))
+        ->assertJsonPath('inscriptions.0.piecesRequises', [])
+        ->assertJsonPath('inscriptions.0.dateNaissance', '1999-01-01')
+        ->assertJsonPath('inscriptions.0.dossierComplet', true);
+    expect(PieceInscription::count())->toBe(0);
     Notification::assertSentTo(
         $promotrice,
         AlerteEquipeNotification::class,
         fn (AlerteEquipeNotification $alerte) => $alerte->evenement() === 'inscription.nouvelle',
     );
+
+    $this->actingAs($apprenant->user)
+        ->get(route('espace-apprenant.factures'))
+        ->assertInertia(fn ($page) => $page->where('factures.0.id', $facture->id));
 });
 
-test('the dossier must contain every piece the formation asks for', function () {
+test('enrolment requires a full name, phone number and a valid birth date', function () {
     $apprenant = Apprenant::factory()->create();
     $formation = Formation::factory()->create(['pieces_requises' => ['Copie de la CNI', 'Diplôme le plus élevé']]);
     $session = FormationSession::factory()->for($formation)->create();
 
     $this->actingAs($apprenant->user)
         ->get(route('espace-apprenant.inscriptions.create', $session))
-        ->assertInertia(fn ($page) => $page->where('session.piecesRequises', ['Copie de la CNI', 'Diplôme le plus élevé']));
+        ->assertInertia(fn ($page) => $page
+            ->where('session.nomComplet', $apprenant->user->name)
+            ->where('session.telephone', $apprenant->telephone)
+            ->where('session.dateNaissance', null));
 
     $this->actingAs($apprenant->user)
         ->post(route('espace-apprenant.inscriptions.store', $session), [
-            'pieces' => [0 => UploadedFile::fake()->create('cni.pdf', 100, 'application/pdf')],
+            'nom' => '',
+            'telephone' => '',
         ])
-        ->assertSessionHasErrors(['pieces.1' => 'Joignez la pièce : Diplôme le plus élevé.']);
+        ->assertSessionHasErrors([
+            'nom',
+            'telephone',
+            'date_naissance' => 'Indiquez votre date de naissance.',
+        ]);
 
     $this->actingAs($apprenant->user)
         ->post(route('espace-apprenant.inscriptions.store', $session), [
-            'pieces' => [
-                0 => UploadedFile::fake()->create('cni.exe', 100),
-                1 => UploadedFile::fake()->create('diplome.pdf', 100, 'application/pdf'),
-            ],
+            'nom' => 'Awa Test',
+            'telephone' => 'pas-un-numero',
+            'date_naissance' => '1999-01-01',
         ])
-        ->assertSessionHasErrors('pieces.0');
+        ->assertSessionHasErrors('telephone');
+
+    $this->actingAs($apprenant->user)
+        ->post(route('espace-apprenant.inscriptions.store', $session), [
+            'nom' => 'Awa Test',
+            'telephone' => '++++++++',
+            'date_naissance' => '1999-01-01',
+        ])
+        ->assertSessionHasErrors('telephone');
+
+    $this->actingAs($apprenant->user)
+        ->post(route('espace-apprenant.inscriptions.store', $session), [
+            'nom' => 'Awa Test',
+            'telephone' => '690000000',
+            'date_naissance' => '2999-01-01',
+        ])
+        ->assertSessionHasErrors([
+            'date_naissance' => 'La date de naissance doit être antérieure à aujourd’hui.',
+        ]);
 
     expect(Inscription::count())->toBe(0);
+    expect(Facture::count())->toBe(0);
+});
+
+test('a free session confirms the place without creating a facture', function () {
+    $apprenant = Apprenant::factory()->create();
+    $session = FormationSession::factory()->create(['prix' => 0]);
+
+    $this->actingAs($apprenant->user)
+        ->post(route('espace-apprenant.inscriptions.store', $session), [
+            'nom' => 'Awa Test',
+            'telephone' => '690000000',
+            'date_naissance' => '1999-01-01',
+        ])
+        ->assertRedirect(route('espace-apprenant.inscriptions'));
+
+    expect(Inscription::sole()->statut)->toBe('VALIDEE');
+    expect(Facture::count())->toBe(0);
+    expect($session->fresh()->placesRestantes())->toBe($session->places - 1);
 });
 
 test('a session whose fee is not published yet takes no enrolment', function () {
@@ -170,52 +211,45 @@ test('a session cannot be opened to enrolments without a registration fee', func
     expect((float) $session->fresh()->prix)->toBe(85000.0);
 });
 
-test('validating the dossier bills the fee, and paying it confirms the seat', function () {
+test('the apprenant can pay immediately after enrolment and payment confirms the seat', function () {
     Notification::fake();
-    $promotrice = MembreEquipe::factory()->promotrice()->create();
     $apprenant = Apprenant::factory()->create();
     $session = FormationSession::factory()->create(['prix' => 50000, 'date_debut' => '2026-12-01']);
     $inscription = inscrire($apprenant, $session);
-
-    $this->actingAs($promotrice, 'admin')
-        ->getJson(route('espace-admin.sessions.inscrits', $session))
-        ->assertJsonPath('inscriptions.0.statut', 'DOSSIER_EN_ETUDE')
-        ->assertJsonPath('inscriptions.0.dossierComplet', true)
-        ->assertJsonPath('inscriptions.0.paiement', null)
-        ->assertJsonCount(3, 'inscriptions.0.pieces');
-
-    $this->actingAs($promotrice, 'admin')
-        ->patchJson(route('espace-admin.inscriptions.valider', $inscription))
-        ->assertOk();
-
     $facture = Facture::sole();
-    expect($inscription->fresh()->statut)->toBe('EN_ATTENTE_PAIEMENT');
-    expect($inscription->fresh()->dossier_valide_at)->not->toBeNull();
-    expect($facture->type)->toBe('FORMATION');
-    expect($facture->apprenant_id)->toBe($apprenant->id);
-    expect($facture->inscription_id)->toBe($inscription->id);
-    expect((float) $facture->montant)->toBe(50000.0);
-    expect($facture->echeance->toDateString())->toBe('2026-12-01');
-    Notification::assertSentTo($apprenant->user, DossierInscriptionNotification::class);
+
+    $this->actingAs(MembreEquipe::factory()->promotrice()->create(), 'admin')
+        ->getJson(route('espace-admin.sessions.inscrits', $session))
+        ->assertJsonPath('inscriptions.0.statut', 'EN_ATTENTE_PAIEMENT')
+        ->assertJsonPath('inscriptions.0.dossierComplet', true)
+        ->assertJsonPath('inscriptions.0.paiement.statut', 'EN_ATTENTE')
+        ->assertJsonPath('inscriptions.0.dateNaissance', '1999-01-01')
+        ->assertJsonCount(0, 'inscriptions.0.pieces');
 
     $this->actingAs($apprenant->user)
-        ->get(route('espace-apprenant.factures'))
+        ->get(route('espace-apprenant.factures', ['payer' => $facture->id]))
         ->assertInertia(fn ($page) => $page
             ->where('factures.0.id', $facture->id)
-            ->where('factures.0.solde', '50000'));
+            ->where('factures.0.solde', '50000')
+            ->where('factureARegler', $facture->id));
 
-    $this->actingAs($promotrice, 'admin')
-        ->post(route('espace-admin.factures.paiements.store', $facture), ['montant' => 50000, 'moyen' => 'OM'])
-        ->assertSessionHasNoErrors();
+    $this->actingAs($apprenant->user)
+        ->post(route('paiements.initier', $facture), ['moyen' => 'OM', 'telephone' => '699000000'])
+        ->assertRedirect();
+
+    $paiement = Paiement::sole();
+    $this->actingAs($apprenant->user)
+        ->post(route('paiements.simulation.decision', $paiement), ['resultat' => 'succes'])
+        ->assertRedirect(route('espace-apprenant.factures'));
 
     expect($facture->fresh()->statut)->toBe('PAYEE');
     expect($inscription->fresh()->statut)->toBe('VALIDEE');
     Notification::assertSentTo($apprenant->user, InscriptionDecisionNotification::class);
 });
 
-test('a validated dossier cannot be validated a second time', function () {
+test('an administrator cannot bypass the immediate registration fee', function () {
     $promotrice = MembreEquipe::factory()->promotrice()->create();
-    $inscription = inscrireEtValider(Apprenant::factory()->create(), FormationSession::factory()->create(['prix' => 40000]));
+    $inscription = inscrire(Apprenant::factory()->create(), FormationSession::factory()->create(['prix' => 40000]));
 
     $this->actingAs($promotrice, 'admin')
         ->patchJson(route('espace-admin.inscriptions.valider', $inscription))
@@ -229,6 +263,22 @@ test('DAG can ask for a completion, and the corrected pieces send the dossier ba
     $promotrice = MembreEquipe::factory()->promotrice()->create();
     $apprenant = Apprenant::factory()->create();
     $inscription = inscrire($apprenant, FormationSession::factory()->create());
+    $inscription->update(['statut' => 'DOSSIER_EN_ETUDE']);
+
+    foreach (Formation::PIECES_PAR_DEFAUT as $libelle) {
+        if ($inscription->pieces()->where('libelle', $libelle)->exists()) {
+            continue;
+        }
+
+        $fichier = UploadedFile::fake()->create('piece.pdf', 100, 'application/pdf');
+        $chemin = $fichier->store(PieceInscription::DOSSIER.'/'.$inscription->id);
+        $inscription->pieces()->create([
+            'libelle' => $libelle,
+            'chemin' => $chemin,
+            'nom_original' => $fichier->getClientOriginalName(),
+        ]);
+    }
+
     $ancienChemin = $inscription->pieces()->where('libelle', Formation::PIECES_PAR_DEFAUT[0])->value('chemin');
 
     $this->actingAs($promotrice, 'admin')
@@ -282,7 +332,14 @@ test('an apprenant cannot complete a dossier that is not theirs or not sent back
 test('the pieces of a dossier are only served to the members who decide on it', function () {
     $promotrice = MembreEquipe::factory()->promotrice()->create();
     $inscription = inscrire(Apprenant::factory()->create(), FormationSession::factory()->create());
-    $piece = $inscription->pieces()->firstOrFail();
+    $inscription->update(['statut' => 'DOSSIER_EN_ETUDE']);
+    $fichier = UploadedFile::fake()->create('cni.pdf', 100, 'application/pdf');
+    $chemin = $fichier->store(PieceInscription::DOSSIER.'/'.$inscription->id);
+    $piece = $inscription->pieces()->create([
+        'libelle' => Formation::PIECES_PAR_DEFAUT[0],
+        'chemin' => $chemin,
+        'nom_original' => $fichier->getClientOriginalName(),
+    ]);
 
     $this->actingAs($promotrice, 'admin')
         ->get(route('espace-admin.pieces-inscription.show', $piece))
@@ -317,7 +374,7 @@ test('refusing a dossier frees the seat and tells the apprenant why', function (
 test('refusing an unpaid enrolment cancels its fee, which can no longer be paid', function () {
     $promotrice = MembreEquipe::factory()->promotrice()->create();
     $apprenant = Apprenant::factory()->create();
-    $inscription = inscrireEtValider($apprenant, FormationSession::factory()->create());
+    $inscription = inscrire($apprenant, FormationSession::factory()->create());
     $facture = Facture::sole();
 
     $this->actingAs($promotrice, 'admin')
@@ -335,7 +392,7 @@ test('refusing an unpaid enrolment cancels its fee, which can no longer be paid'
 test('an enrolment whose fee was partly paid cannot be refused before a refund', function () {
     $promotrice = MembreEquipe::factory()->promotrice()->create();
     $apprenant = Apprenant::factory()->create();
-    $inscription = inscrireEtValider($apprenant, FormationSession::factory()->create(['prix' => 60000]));
+    $inscription = inscrire($apprenant, FormationSession::factory()->create(['prix' => 60000]));
     Facture::sole()->update(['montant_paye' => 20000, 'statut' => 'PARTIELLEMENT_PAYEE']);
 
     $this->actingAs($promotrice, 'admin')

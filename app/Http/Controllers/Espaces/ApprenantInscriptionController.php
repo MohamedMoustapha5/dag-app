@@ -6,6 +6,7 @@ use App\Enums\Action;
 use App\Enums\Donnee;
 use App\Http\Controllers\Controller;
 use App\Models\Apprenant;
+use App\Models\Facture;
 use App\Models\FormationSession;
 use App\Models\Inscription;
 use App\Models\PieceInscription;
@@ -60,6 +61,9 @@ class ApprenantInscriptionController extends Controller
                 'id' => $formationSession->id,
                 'formation' => $formationSession->formation->nom,
                 'categorie' => $formationSession->formation->libelleCategorie(),
+                'nomComplet' => $apprenant->user->name,
+                'telephone' => $apprenant->telephone,
+                'dateNaissance' => $this->formatDate($apprenant->date_naissance),
                 'ville' => $formationSession->ville,
                 'lieu' => $formationSession->lieu,
                 'mode' => $formationSession->mode,
@@ -69,7 +73,6 @@ class ApprenantInscriptionController extends Controller
                 'placesRestantes' => $formationSession->placesRestantes(),
                 'prix' => $formationSession->prix,
                 'ouverte' => $formationSession->statut === 'OUVERTE' && $formationSession->formation->statut === 'PUBLIEE',
-                'piecesRequises' => $formationSession->formation->piecesRequises(),
             ],
         ]);
     }
@@ -91,44 +94,88 @@ class ApprenantInscriptionController extends Controller
 
         abort_if($formationSession->prix === null, 409, "Les frais d'inscription de cette session ne sont pas encore publiés.");
 
-        // Checked again under lock below; here it spares uploading a dossier for nothing.
+        // Checked again under lock below; this avoids collecting personal data for a full session.
         abort_if($formationSession->placesRestantes() <= 0, 409, 'Cette session est complète.');
 
-        $piecesRequises = $formationSession->formation->piecesRequises();
-        $request->validate(...$this->reglesPieces($piecesRequises, true));
+        $data = $request->validate([
+            'nom' => ['required', 'string', 'max:191'],
+            'telephone' => ['required', 'string', 'max:30', 'regex:/^(?=.*\d)[0-9+\s().-]{8,30}$/'],
+            'date_naissance' => ['required', 'date', 'before:today'],
+        ], [
+            'nom.required' => 'Indiquez votre nom complet.',
+            'telephone.required' => 'Indiquez votre numéro de téléphone.',
+            'telephone.regex' => 'Saisissez un numéro de téléphone valide.',
+            'date_naissance.required' => 'Indiquez votre date de naissance.',
+            'date_naissance.date' => 'Saisissez une date de naissance valide.',
+            'date_naissance.before' => 'La date de naissance doit être antérieure à aujourd’hui.',
+        ]);
 
-        // The session row is locked while counting the seats, so two apprenants
-        // enrolling at the same moment can't both take the last one. The dossier
-        // under review holds the seat; the fee is only billed once DAG validates it.
-        $inscription = DB::transaction(function () use ($apprenant, $formationSession): Inscription {
+        // Keep the seat check and invoice creation atomic, so the last seat
+        // cannot be assigned twice and every paid enrolment has a payable invoice.
+        $inscription = DB::transaction(function () use ($apprenant, $formationSession, $data): Inscription {
             $verrouillee = FormationSession::whereKey($formationSession->id)->lockForUpdate()->firstOrFail();
 
             abort_if($verrouillee->placesRestantes() <= 0, 409, 'Cette session est complète.');
             abort_if($this->dejaInscrit($apprenant, $verrouillee), 409, 'Vous êtes déjà inscrit à cette session.');
 
-            return Inscription::create([
+            $apprenant->user->update(['name' => $data['nom']]);
+            $apprenant->update([
+                'telephone' => $data['telephone'],
+                'date_naissance' => $data['date_naissance'],
+            ]);
+
+            $montant = (float) $verrouillee->prix;
+            $inscription = Inscription::create([
                 'apprenant_id' => $apprenant->id,
                 'formation_id' => $verrouillee->formation_id,
                 'formation_session_id' => $verrouillee->id,
                 'montant_negocie' => $verrouillee->prix,
-                'statut' => 'DOSSIER_EN_ETUDE',
+                'statut' => $montant > 0 ? 'EN_ATTENTE_PAIEMENT' : 'VALIDEE',
             ]);
+
+            if ($montant > 0) {
+                Facture::create([
+                    'type' => 'FORMATION',
+                    'client_id' => null,
+                    'apprenant_id' => $apprenant->id,
+                    'inscription_id' => $inscription->id,
+                    'montant' => $montant,
+                    'montant_paye' => 0,
+                    'echeance' => $verrouillee->date_debut,
+                    'statut' => 'EN_ATTENTE',
+                ]);
+            }
+
+            return $inscription;
         });
 
-        $this->enregistrerPieces($request, $inscription, $piecesRequises);
+        $messageEquipe = (float) $inscription->montant_negocie > 0
+            ? "{$apprenant->user->name} a renseigné sa date de naissance. Sa facture est disponible pour le paiement."
+            : "{$apprenant->user->name} s'est inscrit à une session sans frais. Sa place est confirmée.";
 
         Notifier::alerterEquipe(
             Donnee::Formations,
-            Action::Valider,
+            Action::Voir,
             'inscription.nouvelle',
-            "Dossier d'inscription à examiner — {$formationSession->formation->nom}",
-            "{$apprenant->user->name} a déposé son dossier pour la session de {$formationSession->ville}. Vérifiez les pièces puis validez-le pour lui ouvrir le paiement.",
+            "Nouvelle inscription — {$formationSession->formation->nom}",
+            $messageEquipe,
             route('espace-admin.sessions.show', $formationSession),
         );
 
+        if ((float) $inscription->montant_negocie > 0) {
+            Inertia::flash('toast', [
+                'type' => 'success',
+                'message' => 'Inscription enregistrée. Votre facture est prête : réglez les frais pour confirmer votre place.',
+            ]);
+
+            $inscription->load('facture');
+
+            return to_route('espace-apprenant.factures', ['payer' => $inscription->facture->id]);
+        }
+
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => "Dossier envoyé : l'équipe DAG l'examine et vous prévient. Vous réglerez les frais d'inscription une fois le dossier validé.",
+            'message' => 'Inscription enregistrée. Votre place est confirmée.',
         ]);
 
         return to_route('espace-apprenant.inscriptions');

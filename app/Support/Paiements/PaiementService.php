@@ -475,8 +475,8 @@ class PaiementService
             app(AbonnementRecrutement::class)->activer($facture->accesRecrutement);
         }
 
-        // The fee is only billed once DAG validated the dossier
-        // (AdminInscriptionController::valider): paying it confirms the seat.
+        // Registration fees are available immediately after enrolment; paying
+        // the invoice confirms the seat without a prior dossier approval.
         if ($soldee && $facture->inscription_id !== null && $facture->inscription?->statut === 'EN_ATTENTE_PAIEMENT') {
             $inscription = $facture->inscription;
             $inscription->update(['statut' => 'VALIDEE']);

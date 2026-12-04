@@ -56,6 +56,7 @@ type Inscrit = {
     id: string;
     nom: string;
     email: string;
+    dateNaissance: string | null;
     statut: string;
     presence: number;
     seancesTotal: number;
@@ -70,6 +71,7 @@ type Inscrit = {
     validable: boolean;
     motif: string | null;
     dossierComplet: boolean;
+    piecesRequises: string[];
     prochaineEtape: {
         titre: string;
         aVous: boolean;
@@ -106,7 +108,6 @@ const PAIEMENT_CHIP: Record<string, string> = {
 type Roster = {
     session: { ville: string; formationNom: string };
     peutValider: boolean;
-    piecesRequises: string[];
     inscriptions: Inscrit[];
 };
 
@@ -140,6 +141,11 @@ const MOIS_COURT = [
 function formatDateCourte(iso: string): string {
     const [, mois, jour] = iso.split('-').map(Number);
     return `${jour} ${MOIS_COURT[mois - 1]}`;
+}
+
+function formatDateComplete(iso: string): string {
+    const [annee, mois, jour] = iso.split('-');
+    return `${jour}/${mois}/${annee}`;
 }
 
 function formatPlage(debut: string | null, fin: string | null): string {
@@ -478,7 +484,7 @@ export default function AdminFormations({
             {dossierOuvert && roster && (
                 <ExamenDossierModal
                     inscrit={dossierOuvert}
-                    piecesRequises={roster.piecesRequises}
+                    piecesRequises={dossierOuvert.piecesRequises}
                     onClose={() => setDossierOuvert(null)}
                     onDecision={async () => {
                         setDossierOuvert(null);
@@ -588,6 +594,12 @@ function ExamenDossierModal({
                         {STATUT_LABEL[inscrit.statut] ?? inscrit.statut}
                     </span>
                 </p>
+                {inscrit.dateNaissance && (
+                    <p className="muted" style={{ marginTop: -12, marginBottom: 18, fontSize: 13 }}>
+                        <strong>Date de naissance :</strong>{' '}
+                        {formatDateComplete(inscrit.dateNaissance)}
+                    </p>
+                )}
 
                 <ul
                     style={{
@@ -1090,7 +1102,7 @@ function PanneauInscrits({
                                     <CarteInscrit
                                         key={inscrit.id}
                                         inscrit={inscrit}
-                                        piecesRequises={roster.piecesRequises}
+                                        piecesRequises={inscrit.piecesRequises}
                                         peutValider={roster.peutValider}
                                         confirmation={
                                             confirmationEnCours === inscrit.id
@@ -1161,19 +1173,27 @@ function CarteInscrit({
             )}
 
             <dl className="inscrit-details">
-                <div>
-                    <dt>Dossier</dt>
-                    <dd>
-                        <FileText size={13} aria-hidden="true" />
-                        {inscrit.pieces.length}/{piecesRequises.length} pièce
-                        {piecesRequises.length > 1 ? 's' : ''}
-                        {inscrit.dossierComplet ? (
-                            <span className="inscrit-ok">complet</span>
-                        ) : (
-                            <span className="inscrit-manque">incomplet</span>
-                        )}
-                    </dd>
-                </div>
+                {piecesRequises.length > 0 && (
+                    <div>
+                        <dt>Dossier</dt>
+                        <dd>
+                            <FileText size={13} aria-hidden="true" />
+                            {inscrit.pieces.length}/{piecesRequises.length} pièce
+                            {piecesRequises.length > 1 ? 's' : ''}
+                            {inscrit.dossierComplet ? (
+                                <span className="inscrit-ok">complet</span>
+                            ) : (
+                                <span className="inscrit-manque">incomplet</span>
+                            )}
+                        </dd>
+                    </div>
+                )}
+                {inscrit.dateNaissance && (
+                    <div>
+                        <dt>Date de naissance</dt>
+                        <dd>{formatDateComplete(inscrit.dateNaissance)}</dd>
+                    </div>
+                )}
                 <div>
                     <dt>Frais d’inscription</dt>
                     <dd>

@@ -25,15 +25,19 @@ type Props = {
         moyenPlusUtilise: string | null;
     };
     factures: Facture[];
+    factureARegler: string | null;
     moyensPaiement: MoyenPaiement[];
 };
 
 export default function ApprenantFacturesIndex({
     stats,
     factures,
+    factureARegler,
     moyensPaiement,
 }: Props) {
-    const [aPayer, setAPayer] = useState<Facture | null>(null);
+    const [aPayer, setAPayer] = useState<Facture | null>(
+        () => factures.find((facture) => facture.id === factureARegler) ?? null,
+    );
 
     return (
         <>

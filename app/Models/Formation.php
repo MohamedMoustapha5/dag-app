@@ -29,6 +29,8 @@ class Formation extends Model
         "Photo d'identité",
     ];
 
+    public const PIECE_ACTE_NAISSANCE = "Copie de l'acte de naissance";
+
     protected function casts(): array
     {
         return [

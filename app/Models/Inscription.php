@@ -11,11 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * An apprenant's enrolment in a session. It goes through: dossier submitted
- * (DOSSIER_EN_ETUDE) → dossier validated by DAG, fee billed
- * (EN_ATTENTE_PAIEMENT) → fee paid, seat confirmed (VALIDEE) → FORMEE. DAG
- * can send the dossier back for completion (DOSSIER_A_COMPLETER) or refuse
- * it (ABANDONNEE).
+ * An apprenant's enrolment in a session. New enrolments open the fee for
+ * payment immediately (EN_ATTENTE_PAIEMENT) → fee paid, seat confirmed
+ * (VALIDEE) → FORMEE. Earlier enrolments may still be under dossier review
+ * (DOSSIER_EN_ETUDE) or sent back for completion (DOSSIER_A_COMPLETER).
  *
  * @property Carbon|null $dossier_valide_at
  */
@@ -25,8 +24,8 @@ class Inscription extends Model
     use HasUuids;
 
     /**
-     * Statuses that hold a seat in the session: a dossier under review keeps
-     * its place, so DAG never validates more apprenants than seats.
+     * Statuses that hold a seat in the session, including new enrolments
+     * awaiting payment and earlier dossiers still under review.
      *
      * @var list<string>
      */

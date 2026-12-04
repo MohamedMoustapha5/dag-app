@@ -50,6 +50,9 @@ class ApprenantFactureController extends Controller
                 'solde' => (string) $paiements->soldeRestant($facture),
                 'paiementEnAttente' => $paiements->paiementEnAttente($facture),
             ]),
+            'factureARegler' => $factures->first(fn (Facture $facture) => $facture->id === $request->query('payer')
+                && in_array($facture->statut, ['EN_ATTENTE', 'PARTIELLEMENT_PAYEE'], true)
+                && ! $paiements->paiementEnAttente($facture))?->id,
             'moyensPaiement' => $paiements->moyens(),
         ]);
     }
