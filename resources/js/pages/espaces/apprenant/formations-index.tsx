@@ -21,7 +21,6 @@ type Session = {
     sessionId: string;
     ville: string | null;
     mode: ModeSession;
-    lieu: string | null;
     formateur: string | null;
     dateDebut: string | null;
     dateFin: string | null;
@@ -246,9 +245,6 @@ export default function ApprenantFormationsIndex({ sessions }: Props) {
                                                 aria-hidden="true"
                                             />{' '}
                                             {session.ville}
-                                            {session.lieu
-                                                ? ` — ${session.lieu}`
-                                                : ''}
                                         </span>
                                     )}
                                     {session.formateur && (
