@@ -55,7 +55,7 @@ class ApprenantFormationController extends Controller
             'peutSInscrire' => $session->prix !== null && $session->statut === 'OUVERTE' && $session->placesRestantes() > 0,
             'inscriptionUrl' => route('espace-apprenant.inscriptions.create', $session),
             'statut' => $session->statut,
-            'image' => $formation->image,
+            'image' => $session->image ?? $formation->image,
         ];
     }
 }
