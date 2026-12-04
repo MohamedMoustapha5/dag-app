@@ -595,7 +595,14 @@ function ExamenDossierModal({
                     </span>
                 </p>
                 {inscrit.dateNaissance && (
-                    <p className="muted" style={{ marginTop: -12, marginBottom: 18, fontSize: 13 }}>
+                    <p
+                        className="muted"
+                        style={{
+                            marginTop: -12,
+                            marginBottom: 18,
+                            fontSize: 13,
+                        }}
+                    >
                         <strong>Date de naissance :</strong>{' '}
                         {formatDateComplete(inscrit.dateNaissance)}
                     </p>
@@ -1178,12 +1185,15 @@ function CarteInscrit({
                         <dt>Dossier</dt>
                         <dd>
                             <FileText size={13} aria-hidden="true" />
-                            {inscrit.pieces.length}/{piecesRequises.length} pièce
+                            {inscrit.pieces.length}/{piecesRequises.length}{' '}
+                            pièce
                             {piecesRequises.length > 1 ? 's' : ''}
                             {inscrit.dossierComplet ? (
                                 <span className="inscrit-ok">complet</span>
                             ) : (
-                                <span className="inscrit-manque">incomplet</span>
+                                <span className="inscrit-manque">
+                                    incomplet
+                                </span>
                             )}
                         </dd>
                     </div>

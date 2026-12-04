@@ -301,9 +301,7 @@ export default function InscriptionCreate({ session }: Props) {
                             autoComplete="bday"
                             required
                             value={form.data.date_naissance}
-                            aria-invalid={Boolean(
-                                form.errors.date_naissance,
-                            )}
+                            aria-invalid={Boolean(form.errors.date_naissance)}
                             onChange={(event) =>
                                 form.setData(
                                     'date_naissance',
@@ -342,8 +340,7 @@ export default function InscriptionCreate({ session }: Props) {
                     {disponible && !informationsCompletes && (
                         <p className="muted" style={{ fontSize: 12.5 }}>
                             Renseignez votre nom complet, votre numéro de
-                            téléphone et votre date de naissance pour
-                            continuer.
+                            téléphone et votre date de naissance pour continuer.
                         </p>
                     )}
 
