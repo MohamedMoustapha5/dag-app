@@ -51,12 +51,6 @@ export default function ApprenantDashboard({
 
             <AccueilEspace
                 image="/images/photos/auditorium-welcome.jpg"
-                espace="Espace apprenant"
-                message={
-                    stats.formationEnCours
-                        ? 'Nous sommes ravis de vous retrouver. Voici où en est votre formation.'
-                        : 'Nous sommes ravis de vous retrouver. Choisissez la formation qui vous convient pour commencer.'
-                }
             >
                 <Link
                     href={espaceApprenant.formations()}
