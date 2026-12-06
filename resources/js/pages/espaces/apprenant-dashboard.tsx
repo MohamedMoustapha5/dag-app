@@ -49,9 +49,7 @@ export default function ApprenantDashboard({
         <>
             <Head title="Espace apprenant" />
 
-            <AccueilEspace
-                image="/images/photos/auditorium-welcome.jpg"
-            >
+            <AccueilEspace image="/images/photos/auditorium-welcome.jpg">
                 <Link
                     href={espaceApprenant.formations()}
                     className="btn-primary"
