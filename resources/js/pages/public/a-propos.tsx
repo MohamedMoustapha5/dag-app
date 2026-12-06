@@ -145,7 +145,7 @@ export default function APropos({ stats, equipe, partenaires }: AProposProps) {
                             valeur={stats.services}
                             style={{
                                 display: 'block',
-                                fontFamily: "'Manrope',sans-serif",
+                                fontFamily: "'Sora',sans-serif",
                                 fontSize: 32,
                                 fontWeight: 800,
                                 color: 'var(--dag-blue)',
@@ -166,7 +166,7 @@ export default function APropos({ stats, equipe, partenaires }: AProposProps) {
                             valeur={stats.partenariats}
                             style={{
                                 display: 'block',
-                                fontFamily: "'Manrope',sans-serif",
+                                fontFamily: "'Sora',sans-serif",
                                 fontSize: 32,
                                 fontWeight: 800,
                                 color: 'var(--dag-blue)',
@@ -188,7 +188,7 @@ export default function APropos({ stats, equipe, partenaires }: AProposProps) {
                             suffixe="%"
                             style={{
                                 display: 'block',
-                                fontFamily: "'Manrope',sans-serif",
+                                fontFamily: "'Sora',sans-serif",
                                 fontSize: 32,
                                 fontWeight: 800,
                                 color: 'var(--dag-blue)',
@@ -209,7 +209,7 @@ export default function APropos({ stats, equipe, partenaires }: AProposProps) {
                             valeur={stats.membresEquipe}
                             style={{
                                 display: 'block',
-                                fontFamily: "'Manrope',sans-serif",
+                                fontFamily: "'Sora',sans-serif",
                                 fontSize: 32,
                                 fontWeight: 800,
                                 color: 'var(--dag-blue)',

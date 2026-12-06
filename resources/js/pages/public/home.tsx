@@ -339,7 +339,7 @@ export default function Home({ stats, equipe, partenaires }: HomeProps) {
                         >
                             <span
                                 style={{
-                                    fontFamily: "'Manrope',sans-serif",
+                                    fontFamily: "'Sora',sans-serif",
                                     fontSize: 26,
                                     fontWeight: 800,
                                     color: '#CBD2E0',
@@ -525,7 +525,7 @@ export default function Home({ stats, equipe, partenaires }: HomeProps) {
                             >
                                 <p
                                     style={{
-                                        fontFamily: "'Manrope',sans-serif",
+                                        fontFamily: "'Sora',sans-serif",
                                         fontWeight: 800,
                                         fontSize: 17,
                                         color: 'var(--dag-navy)',

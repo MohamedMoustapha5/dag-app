@@ -13,17 +13,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Manrope', {
-                    weights: [400, 500, 600, 700, 800],
-                    preload: [{ weight: 400 }, { weight: 600 }],
+                bunny('Sora', {
+                    weights: [500, 600, 700, 800],
                 }),
-                bunny('Cormorant Garamond', {
-                    weights: [500, 600, 700],
-                    styles: ['normal', 'italic'],
-                    preload: [
-                        { weight: 600 },
-                        { weight: 500, style: 'italic' },
-                    ],
+                bunny('Inter', {
+                    weights: [400, 500, 600, 700],
                 }),
             ],
         }),
