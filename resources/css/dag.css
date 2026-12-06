@@ -549,8 +549,14 @@
 }
 
 /* top nav (public pages) */
-.dag.public-layout > main {
+.dag.public-layout {
     background: linear-gradient(155deg, #eaf5ff 0%, #d7eaff 100%);
+}
+.dag.public-layout > main {
+    background: transparent;
+}
+.dag.public-layout > .site-footer {
+    background: transparent;
 }
 .dag .topbar {
     position: sticky;
