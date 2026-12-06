@@ -3368,24 +3368,12 @@
 .dag .espace-shell {
     display: flex;
     min-height: 100vh;
-    background:
-        radial-gradient(
-            ellipse at 100% 0%,
-            rgba(250, 166, 8, 0.065),
-            transparent 32rem
-        ),
-        radial-gradient(
-            ellipse at 0% 12%,
-            rgba(1, 102, 254, 0.065),
-            transparent 36rem
-        ),
-        #f5f7fb;
+    background: #f5f6fa;
 }
 .dag .espace-sidebar {
     width: 260px;
     flex: none;
     background: var(--dag-navy);
-    border-top: 3px solid var(--dag-orange);
     position: sticky;
     top: 0;
     align-self: flex-start;
@@ -3548,12 +3536,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: linear-gradient(
-        100deg,
-        rgba(1, 102, 254, 0.025),
-        #fff 52%,
-        rgba(250, 166, 8, 0.035)
-    );
+    background: #fff;
     border-bottom: 1px solid var(--dag-border);
     padding: 16px 32px;
     display: flex;
@@ -3760,12 +3743,8 @@
     color: var(--dag-text-faint);
 }
 .dag .espace-content {
-    padding: 28px;
+    padding: 32px;
     flex: 1;
-}
-.dag .espace-content .grid-3,
-.dag .espace-content .grid-4 {
-    gap: 18px;
 }
 
 /* héros avec photo */
@@ -3963,9 +3942,6 @@
 .dag .espace-stat-card {
     border-top: 3px solid var(--dag-blue);
 }
-.dag .espace-stats-grid > .espace-stat-card:nth-child(even) {
-    border-top-color: var(--dag-orange);
-}
 .dag .espace-stat-icon {
     width: 40px;
     height: 40px;
@@ -3994,9 +3970,8 @@
         box-shadow 0.15s var(--dag-ease);
 }
 .dag .espace-action-btn:hover {
-    border-color: rgba(250, 166, 8, 0.55);
-    background: var(--dag-orange-bg);
-    box-shadow: var(--dag-shadow-orange);
+    border-color: var(--dag-blue);
+    box-shadow: var(--dag-shadow-sm);
 }
 .dag .espace-action-btn.inert {
     cursor: not-allowed;
@@ -4220,11 +4195,7 @@
         display: none;
     }
     .dag .espace-content {
-        padding: 16px 14px;
-    }
-    .dag .espace-content .grid-3,
-    .dag .espace-content .grid-4 {
-        gap: 14px;
+        padding: 20px 16px;
     }
     .dag .espace-hero {
         padding: 24px;
