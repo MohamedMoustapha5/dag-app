@@ -68,9 +68,12 @@
 }
 .dag {
     font-family: 'Roboto', sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
     color: var(--dag-text);
     background: var(--dag-bg);
     min-height: 100vh;
+    overflow-wrap: anywhere;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 
@@ -100,10 +103,22 @@
 }
 .dag h1,
 .dag h2,
-.dag h3 {
+.dag h3,
+.dag h4,
+.dag h5,
+.dag h6 {
     font-family: 'Roboto', sans-serif;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+.dag h1,
+.dag h2,
+.dag h3 {
     margin: 0;
-    letter-spacing: -0.015em;
+}
+.dag p {
+    line-height: 1.65;
 }
 .dag a {
     color: var(--dag-blue);
