@@ -98,7 +98,7 @@ export default function Abonnement({ formules }: AbonnementProps) {
                                             fontSize: 26,
                                             fontWeight: 800,
                                             color: 'var(--dag-navy)',
-                                            fontFamily: "'Sora',sans-serif",
+                                            fontFamily: "'Roboto',sans-serif",
                                         }}
                                     >
                                         {formule.prixAffiche}

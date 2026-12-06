@@ -67,7 +67,7 @@
     background: #b6c0d2;
 }
 .dag {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     color: var(--dag-text);
     background: var(--dag-bg);
     min-height: 100vh;
@@ -101,7 +101,7 @@
 .dag h1,
 .dag h2,
 .dag h3 {
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     margin: 0;
     letter-spacing: -0.015em;
 }
@@ -114,7 +114,7 @@
     color: var(--dag-blue-dark);
 }
 .dag button {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     touch-action: manipulation;
 }
 .dag a,
@@ -650,7 +650,7 @@
     border-radius: 999px;
     padding: 7px 10px;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: 12px;
     font-weight: 700;
     color: var(--dag-navy);
@@ -711,7 +711,7 @@
     border-radius: 9px;
     background: none;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--dag-text);
@@ -1197,7 +1197,7 @@
     gap: 3px;
 }
 .dag .training-hero-stats strong {
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     color: #fff;
     font-size: 25px;
     font-weight: 800;
@@ -1472,7 +1472,7 @@
     border: 1px solid var(--dag-border);
     border-radius: var(--dag-radius-sm);
     font-size: 14px;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     color: var(--dag-text);
     background: #fff;
     transition:
@@ -1928,7 +1928,7 @@
     padding: 22px;
 }
 .dag .juridique-sommaire-titre {
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -2141,7 +2141,7 @@
     justify-content: center;
     font-size: 14px;
     font-weight: 700;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     background: var(--dag-blue-light);
     color: var(--dag-blue);
     flex: none;
@@ -2281,7 +2281,7 @@
     border-left: 1px solid rgba(7, 31, 65, 0.1);
 }
 .dag .home-hero-stat strong {
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: clamp(24px, 2.5vw, 34px);
     font-weight: 800;
     line-height: 1;
@@ -2386,7 +2386,7 @@
     background: #dee2ed;
 }
 .dag .hero-stats .num {
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-weight: 800;
     font-size: 25px;
     color: var(--dag-navy);
@@ -2471,7 +2471,7 @@
     justify-content: center;
     color: var(--dag-blue);
     font-weight: 700;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: 28px;
 }
 .dag .team-avatar-xl img {
@@ -2504,7 +2504,7 @@
     justify-content: center;
     color: var(--dag-blue);
     font-weight: 700;
-    font-family: 'Sora', sans-serif;
+    font-family: 'Roboto', sans-serif;
     font-size: 14px;
     transition:
         opacity 0.2s var(--dag-ease),
@@ -2709,7 +2709,7 @@
     border: none;
     cursor: pointer;
     padding: 0;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     color: var(--dag-blue);
 }
 .dag .link-action:hover {
@@ -6430,7 +6430,7 @@
     border: 1px solid var(--dag-border);
     border-radius: 18px;
     box-shadow: 0 18px 48px -12px rgba(7, 31, 65, 0.3);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Roboto', sans-serif;
     animation: installerApparition 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .installer-application-fermer {

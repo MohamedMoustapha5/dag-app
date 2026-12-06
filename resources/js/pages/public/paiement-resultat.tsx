@@ -142,7 +142,7 @@ export default function PaiementResultat({ paiement, retour }: Props) {
                     padding: '32px 16px',
                     background:
                         'linear-gradient(160deg, #eaf1ff 0%, #f6f9ff 55%, #ffffff 100%)',
-                    fontFamily: "'Inter', sans-serif",
+                    fontFamily: "'Roboto', sans-serif",
                 }}
             >
                 <img
