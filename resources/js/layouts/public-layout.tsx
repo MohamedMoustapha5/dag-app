@@ -9,7 +9,7 @@ export default function PublicLayout({ children }: PropsWithChildren) {
     useScrollReveal();
 
     return (
-        <div className="dag">
+        <div className="dag public-layout">
             <TopBar />
             <main>{children}</main>
             <SiteFooter />
