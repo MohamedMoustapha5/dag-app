@@ -65,9 +65,9 @@ export default function SiteFooter() {
                     <div className="footer-col-logo">
                         <Link href={home()} className="topbar-logo">
                             <img
-                                src="/images/brand/dag-logo.jpg"
+                                src="/images/brand/dag-logo-pdf.png"
                                 alt="Digital Agency Group"
-                                style={{ height: 72 }}
+                                style={{ height: 56 }}
                             />
                         </Link>
                         <p
