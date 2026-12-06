@@ -125,7 +125,7 @@ export default function FormulesIndex({ formules }: Props) {
                                         fontSize: 26,
                                         fontWeight: 800,
                                         color: 'var(--dag-navy)',
-                                        fontFamily: "'Roboto',sans-serif",
+                                        fontFamily: "'Manrope',sans-serif",
                                     }}
                                 >
                                     {formule.prixAffiche}

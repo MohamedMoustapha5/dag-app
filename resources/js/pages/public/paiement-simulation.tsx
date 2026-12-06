@@ -162,7 +162,7 @@ export default function PaiementSimulation({ paiement, retour }: Props) {
                     padding: '32px 20px',
                     background:
                         'linear-gradient(160deg, #eaf1ff 0%, #f6f9ff 55%, #ffffff 100%)',
-                    fontFamily: "'Roboto', sans-serif",
+                    fontFamily: "'Manrope', sans-serif",
                 }}
             >
                 <img
